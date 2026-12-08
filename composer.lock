@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "storeengine/wordpress-sdk",
-            "version": "v1.6.3",
+            "version": "v1.6.5",
             "source": {
                 "type": "git",
-                "url": "https://github.com/imrantushar/storeengine-sdk-for-wordpress.git",
-                "reference": "5b753dd6daeef199e5b09d8806cf6d6fdefb886f"
+                "url": "git@github.com:imrantushar/storeengine-sdk-for-wordpress.git",
+                "reference": "0ebc35d7a802279da6e704d9e8843ba9f2d11a8b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/imrantushar/storeengine-sdk-for-wordpress/zipball/5b753dd6daeef199e5b09d8806cf6d6fdefb886f",
-                "reference": "5b753dd6daeef199e5b09d8806cf6d6fdefb886f",
+                "url": "https://api.github.com/repos/imrantushar/storeengine-sdk-for-wordpress/zipball/0ebc35d7a802279da6e704d9e8843ba9f2d11a8b",
+                "reference": "0ebc35d7a802279da6e704d9e8843ba9f2d11a8b",
                 "shasum": ""
             },
             "require": {
@@ -104,7 +104,7 @@
                     "url": "https://storeengine.pro"
                 }
             ],
-            "time": "2026-11-05T15:15:58+00:00"
+            "time": "2026-12-08T09:51:50+00:00"
         }
     ],
     "packages-dev": [],
@@ -117,5 +117,5 @@
         "php": "^7.4 || >=8.0"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
