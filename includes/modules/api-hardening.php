@@ -162,7 +162,8 @@ class ApiHardening {
 	public function rest_rate_limit( $result, $server, $request ) {
 		// Respect an already-computed response, and never throttle admins or the
 		// plugin's own authenticated screens.
-		if ( null !== $result || current_user_can( 'manage_options' ) ) {
+		// Logged-in users are authenticated (block editor, Site Health, etc.).
+		if ( null !== $result || is_user_logged_in() ) {
 			return $result;
 		}
 
@@ -174,9 +175,8 @@ class ApiHardening {
 		$max    = max( 1, (int) Helper::get_setting( 'rest_rate_limit_max', 120 ) );
 		$window = max( 1, (int) Helper::get_setting( 'rest_rate_limit_window', 1 ) ); // minutes.
 		$key    = self::RL_PREFIX . md5( $ip );
-		$count  = (int) Store::get( $key );
 
-		if ( $count >= $max ) {
+		if ( Store::hit( $key, $window * MINUTE_IN_SECONDS ) > $max ) {
 			return new \WP_Error(
 				'gemsecurity_rest_throttled',
 				__( 'Too many requests. Please slow down.', 'gemsecurity' ),
@@ -184,7 +184,6 @@ class ApiHardening {
 			);
 		}
 
-		Store::set( $key, $count + 1, $window * MINUTE_IN_SECONDS );
 		return $result;
 	}
 }
