@@ -400,7 +400,7 @@ final class SE_License_SDK_Client {
 	 */
 	private static $instances = [];
 
-	public static function get_instance( string $package_file = '', string $package_name = '', string $sdk_version = null, array $args = [] ): SE_License_SDK_Client {
+	public static function get_instance( string $package_file = '', string $package_name = '', ?string $sdk_version = null, array $args = [] ): SE_License_SDK_Client {
 		$self = new self( $package_file, $package_name, $args );
 		$self->set_sdk_version( $sdk_version );
 
@@ -444,6 +444,10 @@ final class SE_License_SDK_Client {
 			       ->set_support_error_response( $args['support_ticket_error_response'] ?? '' )
 			       ->set_ticket_template( $args['ticket_template'] ?? '' )
 			       ->set_ticket_recipient( $args['ticket_recipient'] ?? '' );
+
+			if ( ! empty( $args['data_removal'] ) && is_array( $args['data_removal'] ) ) {
+				$client->insights()->set_data_removal( $args['data_removal'] );
+			}
 
 			if ( ! empty( $args['first_install_time'] ) ) {
 				$client->insights()->set_first_install_time( $args['first_install_time'] );
@@ -1710,7 +1714,13 @@ final class SE_License_SDK_Client {
 
 			$message = $body['message'] ?? __( 'Operation successful.', 'storeengine-sdk' );
 
-			unset( $body['message'] );
+			if ( is_array( $body ) ) {
+				unset( $body['message'] );
+			} else {
+				// A JSON string, number or boolean is no more usable than an
+				// empty body, and unset() on one is a fatal error.
+				$body = null;
+			}
 
 			return [
 				'success' => true,
@@ -2075,7 +2085,7 @@ final class SE_License_SDK_Client {
 		return add_filter( $this->getHookName( $hook_name ), $callback, $priority, $accepted_args );
 	}
 
-	public function set_purchase_url( string $purchase_url = null ) {
+	public function set_purchase_url( ?string $purchase_url = null ) {
 		$this->purchase_url = $purchase_url;
 	}
 
