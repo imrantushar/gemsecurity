@@ -138,12 +138,18 @@ class Waf {
 		if ( '0.0.0.0' === $ip || ( is_user_logged_in() && current_user_can( 'manage_options' ) ) ) {
 			return;
 		}
+		// Browsers routinely request favicons, source maps, touch icons and
+		// missing images on their own; those 404s aren't probing and would
+		// make an ordinary visitor trip the flood limit.
+		$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH );
+		if ( preg_match( '#\.(?:ico|map|png|jpe?g|gif|webp|avif|svg|css|woff2?|ttf|eot)$#i', $path ) ) {
+			return;
+		}
 		$max    = max( 3, (int) Helper::get_setting( 'throttle_404_max', 20 ) );
 		$window = max( 1, (int) Helper::get_setting( 'throttle_404_window', 5 ) ) * MINUTE_IN_SECONDS;
 		$key    = 'gemsec_404_' . md5( $ip );
 
-		$count = (int) Store::get( $key ) + 1;
-		Store::set( $key, $count, $window );
+		$count = Store::hit( $key, $window );
 
 		if ( $count >= $max ) {
 			Store::delete( $key );
@@ -310,9 +316,11 @@ class Waf {
 		$window = max( 1, (int) Helper::get_setting( 'rate_limit_window', 1 ) ) * MINUTE_IN_SECONDS;
 		$key    = 'gemsec_rl_' . md5( $ip );
 
-		$count = (int) Store::get( $key ) + 1;
-		Store::set( $key, $count, $window );
-		return $count > $max;
+		// Logged-in users are authenticated; don't throttle them.
+		if ( is_user_logged_in() ) {
+			return false;
+		}
+		return Store::hit( $key, $window ) > $max;
 	}
 
 	private function is_bad_bot() {
