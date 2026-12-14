@@ -35,6 +35,7 @@ class Passkeys {
 		if ( ! Helper::get_setting( 'passkeys_enabled', false ) ) {
 			return;
 		}
+		add_action( 'init', [ PasskeyStore::class, 'maybe_create_table' ], 7 );
 		$self = new self();
 		add_action( 'rest_api_init', [ $self, 'register_routes' ] );
 		add_action( 'login_enqueue_scripts', [ $self, 'login_assets' ] );

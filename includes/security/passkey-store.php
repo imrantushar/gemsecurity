@@ -42,6 +42,50 @@ class PasskeyStore {
 	}
 
 	/**
+	 * Create (or upgrade) the table. Only called while passkeys are enabled, so
+	 * a site that never turns them on never gets the table.
+	 */
+	public static function maybe_create_table() {
+		if ( \GemSecurity\OptionStore::get_meta( 'passkeys_db_version' ) === GEMSECURITY_DB_VERSION ) {
+			return;
+		}
+
+		global $wpdb;
+		$table           = self::table();
+		$charset_collate = $wpdb->get_charset_collate();
+
+		// credential_id is base64url; 191 keeps the unique index inside the
+		// utf8mb4 limit on older MySQL.
+		$sql = "CREATE TABLE {$table} (
+			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT(20) UNSIGNED NOT NULL,
+			credential_id VARCHAR(191) NOT NULL,
+			public_key TEXT NOT NULL,
+			alg INT(11) NOT NULL DEFAULT -7,
+			sign_count BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+			aaguid VARCHAR(36) DEFAULT NULL,
+			device_type VARCHAR(20) NOT NULL DEFAULT 'single_device',
+			backed_up TINYINT(1) NOT NULL DEFAULT 0,
+			transports VARCHAR(100) DEFAULT NULL,
+			name VARCHAR(100) NOT NULL DEFAULT '',
+			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			last_used_at DATETIME DEFAULT NULL,
+			PRIMARY KEY (id),
+			UNIQUE KEY credential_id (credential_id),
+			KEY user_id (user_id)
+		) {$charset_collate};";
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		dbDelta( $sql );
+
+		// Remember success only, so a failed create is retried on the next request.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) === $table ) {
+			\GemSecurity\OptionStore::set_meta( 'passkeys_db_version', GEMSECURITY_DB_VERSION );
+		}
+	}
+
+	/**
 	 * @param int $user_id
 	 * @return array[] Rows, newest first.
 	 */
