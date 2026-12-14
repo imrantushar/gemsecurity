@@ -317,7 +317,16 @@ class MagicLogin {
 			return;
 		}
 
-		if ( ! self::user_allowed( $user ) || is_wp_error( Helper::login_gate( $user ) ) || ! $this->consume_token( $user, $key ) ) {
+		// Checked before the token is spent, and the reason shown: whoever holds
+		// a valid link has proved they own the mailbox.
+		$gate = Helper::passwordless_gate( $user );
+		if ( is_wp_error( $gate ) && $this->token_valid( $user, $key ) ) {
+			Logger::log( 'magic_login_failed', sprintf( 'Magic login for "%s" was refused: %s.', $user->user_login, $gate->get_error_code() ), Logger::SEVERITY_WARNING, [ 'user_id' => $user->ID ] );
+			$this->render_request_form( '', '', wp_strip_all_tags( $gate->get_error_message() ) );
+			return;
+		}
+
+		if ( ! self::user_allowed( $user ) || is_wp_error( $gate ) || is_wp_error( Helper::login_gate( $user ) ) || ! $this->consume_token( $user, $key ) ) {
 			Logger::log( 'magic_login_failed', sprintf( 'Magic login for "%s" was refused.', $user->user_login ), Logger::SEVERITY_WARNING, [ 'user_id' => $user->ID ] );
 			$this->render_request_form( '', '', __( 'This sign-in link is invalid, has expired, or was already used. Request a new one below.', 'gemsecurity' ) );
 			return;

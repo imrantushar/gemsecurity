@@ -46,6 +46,8 @@ class PasswordRotation {
 		// After WordPress has accepted the credentials — an unauthenticated
 		// prober must not be able to enumerate which accounts are flagged.
 		add_filter( 'authenticate', [ $self, 'block_flagged_login' ], 95, 1 );
+		// Passkeys, emailed links and social login skip `authenticate`.
+		add_filter( 'gemsecurity/passwordless_login', [ $self, 'block_flagged_login' ] );
 
 		// Clearing the flag is tied to the password actually changing, not to
 		// visiting a page, so the only way out is a real reset.

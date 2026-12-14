@@ -858,6 +858,9 @@ class SocialLogin {
 
 		$user = get_user_by( 'id', $user_id );
 		$gate = Helper::login_gate( $user );
+		if ( ! is_wp_error( $gate ) ) {
+			$gate = Helper::passwordless_gate( $user );
+		}
 		if ( is_wp_error( $gate ) ) {
 			$this->bail( wp_strip_all_tags( $gate->get_error_message() ) );
 		}

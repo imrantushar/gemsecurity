@@ -230,11 +230,25 @@
 			} );
 		}
 
+		var password = root.querySelector( '#gemsec-passkey-password' );
+		password.addEventListener( 'keydown', function ( e ) {
+			// Enter would otherwise submit the surrounding profile form.
+			if ( 'Enter' === e.key ) {
+				e.preventDefault();
+				add.click();
+			}
+		} );
+
 		add.addEventListener( 'click', function () {
 			say( '' );
+			if ( ! password.value ) {
+				say( t.password, true );
+				password.focus();
+				return;
+			}
 			var token;
 			add.disabled = true;
-			api( 'POST', '/register/options' ).then( function ( opts ) {
+			api( 'POST', '/register/options', { password: password.value } ).then( function ( opts ) {
 				token = opts.token;
 				var pk = opts.publicKey;
 				pk.challenge = b64uToBuf( pk.challenge );
@@ -252,6 +266,7 @@
 					transports: r.getTransports ? r.getTransports() : []
 				} );
 			} ).then( function ( res ) {
+				password.value = '';
 				render( res.passkeys );
 				say( t.added );
 			} ).catch( function ( err ) {
@@ -268,7 +283,32 @@
 		} );
 	}
 
-	if ( 'login' === cfg.mode ) {
+	/* ------------------------- Another user's profile ------------------ */
+
+	function initAdmin() {
+		var root = document.getElementById( 'gemsec-passkeys-admin' );
+		if ( ! root ) {
+			return;
+		}
+		var btn = root.querySelector( '[data-gemsec-passkey-revoke]' );
+		var msg = root.querySelector( '.msg' );
+		btn.addEventListener( 'click', function () {
+			if ( ! window.confirm( t.revokeAll ) ) {
+				return;
+			}
+			btn.disabled = true;
+			api( 'DELETE', '/user/' + cfg.userId ).then( function () {
+				msg.textContent = t.revoked;
+			} ).catch( function ( e ) {
+				btn.disabled = false;
+				msg.textContent = e.message;
+			} );
+		} );
+	}
+
+	if ( 'admin' === cfg.mode ) {
+		initAdmin();
+	} else if ( 'login' === cfg.mode ) {
 		initLogin();
 	} else if ( 'profile' === cfg.mode ) {
 		initProfile();

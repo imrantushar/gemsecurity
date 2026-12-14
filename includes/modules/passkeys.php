@@ -3,6 +3,8 @@ namespace GemSecurity\Modules;
 
 use GemSecurity\Helper;
 use GemSecurity\Logger;
+use GemSecurity\Mailer;
+use GemSecurity\OptionStore;
 use GemSecurity\Security\PasskeyStore;
 use GemSecurity\Security\Webauthn;
 
@@ -30,6 +32,47 @@ class Passkeys {
 	const LIMIT_WINDOW     = 15 * MINUTE_IN_SECONDS;
 	const MAX_FAILURES     = 10;
 	const MAX_OPTIONS      = 40;
+	const MAX_PASSWORD_TRIES = 5;
+
+	/**
+	 * Drop passkeys when the password changes. Registered on every load, not in
+	 * init(): a credential must not outlive a reset made while passkeys (or the
+	 * whole module) were switched off and then come back with them.
+	 */
+	public static function revocation_hooks() {
+		add_action( 'after_password_reset', [ __CLASS__, 'revoke_on_reset' ], 10, 1 );
+		add_action( 'profile_update', [ __CLASS__, 'revoke_on_password_change' ], 10, 2 );
+	}
+
+	/** @param \WP_User $user */
+	public static function revoke_on_reset( $user ) {
+		if ( $user instanceof \WP_User ) {
+			self::revoke_all( $user->ID, 'password reset' );
+		}
+	}
+
+	/**
+	 * Core's rehash-on-login goes through wp_set_password(), not this hook, so
+	 * a changed hash here means a new password.
+	 *
+	 * @param int      $user_id
+	 * @param \WP_User $old_user Account before the update.
+	 */
+	public static function revoke_on_password_change( $user_id, $old_user ) {
+		$user = get_userdata( $user_id );
+		if ( $user && $old_user instanceof \WP_User && $user->user_pass !== $old_user->user_pass ) {
+			self::revoke_all( $user->ID, 'password change' );
+		}
+	}
+
+	private static function revoke_all( $user_id, $reason ) {
+		// No table until passkeys have been enabled at least once.
+		if ( ! OptionStore::get_meta( 'passkeys_db_version' ) || ! PasskeyStore::count_for_user( $user_id ) ) {
+			return;
+		}
+		PasskeyStore::delete_all_for_user( $user_id );
+		Logger::log( 'passkey_removed', sprintf( 'All passkeys for user #%d were removed (%s).', $user_id, $reason ), Logger::SEVERITY_NOTICE, [ 'user_id' => $user_id ] );
+	}
 
 	public static function init() {
 		if ( ! Helper::get_setting( 'passkeys_enabled', false ) ) {
@@ -41,6 +84,7 @@ class Passkeys {
 		add_action( 'login_enqueue_scripts', [ $self, 'login_assets' ] );
 		add_action( 'login_form', [ $self, 'render_login_button' ] );
 		add_action( 'show_user_profile', [ $self, 'render_profile' ] );
+		add_action( 'edit_user_profile', [ $self, 'render_admin_revoke' ] );
 		add_action( 'admin_enqueue_scripts', [ $self, 'profile_assets' ] );
 		add_action( 'delete_user', [ PasskeyStore::class, 'delete_all_for_user' ] );
 	}
@@ -123,6 +167,14 @@ class Passkeys {
 			],
 		] );
 
+		register_rest_route( $ns, '/passkeys/user/(?P<user_id>\d+)', [
+			'methods'             => 'DELETE',
+			'callback'            => [ $this, 'rest_admin_revoke' ],
+			'permission_callback' => static function ( $request ) {
+				return current_user_can( 'edit_user', (int) $request['user_id'] );
+			},
+		] );
+
 		// Sign-in is, by definition, called by visitors who are not signed in.
 		// Both routes authenticate the request themselves: a single-use server
 		// challenge plus a signature check against a stored public key.
@@ -151,10 +203,22 @@ class Passkeys {
 		] );
 	}
 
+	public function rest_admin_revoke( $request ) {
+		self::revoke_all( (int) $request['user_id'], sprintf( 'by user #%d', get_current_user_id() ) );
+		return rest_ensure_response( [ 'success' => true ] );
+	}
+
 	/* --------------------------- Registration ------------------------- */
 
-	public function rest_register_options() {
+	public function rest_register_options( $request ) {
 		$user = wp_get_current_user();
+
+		// A passkey outlives the session that added it, so a borrowed or
+		// hijacked session alone must not be able to create one.
+		$check = $this->confirm_password( $user, $request->get_param( 'password' ) );
+		if ( is_wp_error( $check ) ) {
+			return $check;
+		}
 		if ( PasskeyStore::count_for_user( $user->ID ) >= PasskeyStore::MAX_PER_USER ) {
 			return new \WP_Error( 'too_many', __( 'You have reached the passkey limit. Remove one to add another.', 'gemsecurity' ), [ 'status' => 400 ] );
 		}
@@ -259,11 +323,52 @@ class Passkeys {
 		}
 
 		Logger::log( 'passkey_registered', sprintf( '%s added a passkey.', $user->user_login ), Logger::SEVERITY_NOTICE, [ 'user_id' => $user->ID ] );
+		$this->notify_added( $user, $name );
 
 		return rest_ensure_response( [
 			'success'  => true,
 			'passkeys' => array_map( [ PasskeyStore::class, 'present' ], PasskeyStore::for_user( $user->ID ) ),
 		] );
+	}
+
+	private function confirm_password( $user, $password ) {
+		$key   = self::CHALLENGE_PREFIX . 'pw_' . $user->ID;
+		$tries = (int) get_transient( $key );
+		if ( $tries >= self::MAX_PASSWORD_TRIES ) {
+			return new \WP_Error( 'throttled', __( 'Too many attempts. Please wait a few minutes.', 'gemsecurity' ), [ 'status' => 429 ] );
+		}
+		$password = is_string( $password ) ? $password : '';
+		// Core forms hash the slashed value, programmatic writes the raw one.
+		if ( '' !== $password && ( wp_check_password( wp_slash( $password ), $user->user_pass, $user->ID ) || wp_check_password( $password, $user->user_pass, $user->ID ) ) ) {
+			delete_transient( $key );
+			return true;
+		}
+		set_transient( $key, $tries + 1, self::LIMIT_WINDOW );
+		return new \WP_Error( 'bad_password', __( 'Enter your current password to add a passkey.', 'gemsecurity' ), [ 'status' => 403 ] );
+	}
+
+	private function notify_added( $user, $name ) {
+		// Mailer falls back to the site's alert address for an unusable one.
+		if ( ! is_email( $user->user_email ) ) {
+			return;
+		}
+		Mailer::send(
+			$user->user_email,
+			'🔑',
+			__( 'A passkey was added to your account', 'gemsecurity' ),
+			[
+				[
+					'type' => 'paragraph',
+					/* translators: 1: passkey name, 2: username. */
+					'text' => esc_html( sprintf( __( 'The passkey "%1$s" can now sign in to the account "%2$s".', 'gemsecurity' ), $name, $user->user_login ) ),
+				],
+				[
+					'type' => 'notice',
+					'tone' => 'warning',
+					'text' => esc_html__( 'If this was not you, change your password now. That removes every passkey on the account.', 'gemsecurity' ),
+				],
+			]
+		);
 	}
 
 	public function rest_rename( $request ) {
@@ -372,8 +477,23 @@ class Passkeys {
 			return $generic;
 		}
 		$check = apply_filters( 'wp_authenticate_user', $user, '' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
-		if ( is_wp_error( $check ) ) {
+		if ( is_wp_error( $check ) || ( is_multisite() && is_user_spammy( $user ) ) ) {
 			return $generic;
+		}
+
+		/**
+		 * Rules for passkeys alone, on top of those shared by every
+		 * passwordless sign-in.
+		 *
+		 * @param \WP_User|\WP_Error $user
+		 */
+		$allowed = Helper::passwordless_gate( $user );
+		if ( ! is_wp_error( $allowed ) ) {
+			$allowed = apply_filters( 'gemsecurity/passkey_login', $allowed );
+		}
+		if ( is_wp_error( $allowed ) ) {
+			Logger::log( 'passkey_login_failed', sprintf( 'Passkey sign-in for "%s" was refused: %s.', $user->user_login, $allowed->get_error_code() ), Logger::SEVERITY_WARNING, [ 'user_id' => $user->ID ] );
+			return new \WP_Error( $allowed->get_error_code(), wp_strip_all_tags( $allowed->get_error_message() ), [ 'status' => 403 ] );
 		}
 
 		PasskeyStore::touch( $row['id'], $result['sign_count'], $result['backed_up'] );
@@ -469,6 +589,9 @@ class Passkeys {
 				'created'     => __( 'Added', 'gemsecurity' ),
 				'lastUsed'    => __( 'Last used', 'gemsecurity' ),
 				'never'       => __( 'never', 'gemsecurity' ),
+				'password'    => __( 'Enter your current password first.', 'gemsecurity' ),
+				'revoked'     => __( 'All passkeys removed.', 'gemsecurity' ),
+				'revokeAll'   => __( 'Remove all passkeys for this user?', 'gemsecurity' ),
 			],
 		];
 	}
@@ -503,6 +626,12 @@ class Passkeys {
 	}
 
 	public function profile_assets( $hook ) {
+		if ( 'user-edit.php' === $hook ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Which profile is shown; the route checks the capability.
+			$user_id = isset( $_GET['user_id'] ) ? absint( $_GET['user_id'] ) : 0;
+			$this->enqueue_script( [ 'mode' => 'admin', 'userId' => $user_id ] );
+			return;
+		}
 		if ( 'profile.php' !== $hook || ! self::user_allowed( wp_get_current_user() ) ) {
 			return;
 		}
@@ -517,9 +646,24 @@ class Passkeys {
 		echo '<h2>' . esc_html__( 'Passkeys', 'gemsecurity' ) . '</h2>';
 		echo '<table class="form-table" role="presentation"><tr><th>' . esc_html__( 'Sign in without a password', 'gemsecurity' ) . '</th><td>';
 		echo '<div id="gemsec-passkeys-profile"><ul></ul>';
+		// No name attribute: it sits inside the profile form and must not be submitted with it.
+		echo '<p><label for="gemsec-passkey-password">' . esc_html__( 'Current password', 'gemsecurity' ) . '</label><br><input type="password" id="gemsec-passkey-password" class="regular-text" autocomplete="current-password"></p>';
 		echo '<button type="button" class="button" data-gemsec-passkey-add>' . esc_html__( 'Add a passkey', 'gemsecurity' ) . '</button>';
 		echo '<p class="msg" role="status" aria-live="polite"></p>';
 		echo '<p class="description">' . esc_html__( 'Use Face ID, Touch ID, Windows Hello, your phone, or a security key instead of typing a password. Passkeys are verified with your fingerprint, face or device PIN, so no second step is needed.', 'gemsecurity' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Changing or resetting your password removes all your passkeys.', 'gemsecurity' ) . '</p>';
 		echo '</div></td></tr></table>';
+	}
+
+	/** On someone else's profile an administrator can only revoke, never add. */
+	public function render_admin_revoke( $user ) {
+		if ( ! current_user_can( 'edit_user', $user->ID ) || ! PasskeyStore::count_for_user( $user->ID ) ) {
+			return;
+		}
+		echo '<h2>' . esc_html__( 'Passkeys', 'gemsecurity' ) . '</h2>';
+		echo '<table class="form-table" role="presentation"><tr><th>' . esc_html__( 'Revoke access', 'gemsecurity' ) . '</th><td id="gemsec-passkeys-admin">';
+		echo '<button type="button" class="button" data-gemsec-passkey-revoke>' . esc_html__( 'Remove all passkeys', 'gemsecurity' ) . '</button>';
+		echo '<p class="msg" role="status" aria-live="polite"></p>';
+		echo '</td></tr></table>';
 	}
 }

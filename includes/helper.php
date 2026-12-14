@@ -476,6 +476,22 @@ class Helper {
 	}
 
 	/**
+	 * Sign-in rules that core's password form enforces on `authenticate` (forced
+	 * password reset, country restrictions), for the ways in that never reach
+	 * it: passkeys, emailed links and social login. Ask only once the visitor
+	 * has proved who they are, as the reason may be shown to them.
+	 *
+	 * Separate from login_gate(), which also vets server-to-server tokens where
+	 * the requester's country means nothing.
+	 *
+	 * @param \WP_User $user
+	 * @return \WP_User|\WP_Error
+	 */
+	public static function passwordless_gate( $user ) {
+		return apply_filters( 'gemsecurity/passwordless_login', $user );
+	}
+
+	/**
 	 * Start a confirm step: a random value set as a SameSite=Strict cookie and
 	 * returned for a hidden field. A form posted from another site arrives
 	 * without the cookie, so it cannot sign the visitor in to someone else's
