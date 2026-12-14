@@ -86,6 +86,7 @@ final class GemSecurity {
 		GemSecurity\Assets::init();
 		GemSecurity\Api::init();
 		GemSecurity\Security\SiteGuard::init();
+		GemSecurity\Modules\Passkeys::revocation_hooks();
 
 		// Boot only the modules that are active. An inactive module never loads
 		// its classes, so it costs nothing (no menu, no REST, no hooks). Each
