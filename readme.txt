@@ -4,7 +4,7 @@ Tags: security, social login, recaptcha, firewall, two factor authentication
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 License: GPL-3.0+
 License URI: http://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -260,6 +260,15 @@ The ones the in-plugin guides call out: a custom login URL (save the new address
 Yes. Everything described above works in the free plugin. Pro adds active threat protection, malware remediation and scale features.
 
 == Changelog ==
+
+= 1.3.0 - 14/12/2026 =
+* Added - Passkey sign-in with Face ID, Touch ID, Windows Hello or a security key. It is off by default: turn it on from the Two-Factor page and add passkeys from your profile.
+* Added - A License tab in Settings, shown with GemSecurity Pro: activate or deactivate a key, check for updates, roll back and choose the beta channel.
+* Added - Admin screens for Site Connect and single sign-on, including a setup wizard, a login button title and logo, role access and a Laravel app connection. These features require GemSecurity Pro.
+* Fixed - Rate limiting, the 404 throttle and the REST limit now reset after their time window, so busy visitors are no longer blocked indefinitely. Logged-in users are skipped by the site-wide and REST limits, and missing static files no longer count towards the 404 throttle.
+* Changed - The passkey database table is created only after passkey sign-in is turned on.
+* Changed - The Settings sub-menu has a simpler layout.
+* Changed - Updated the bundled StoreEngine SDK to 1.6.5.
 
 = 1.2.2 - 05/11/2026 =
 * Fixed - The admin-bar styles are now added through WordPress's style functions instead of a `<style>` tag printed in the page head.

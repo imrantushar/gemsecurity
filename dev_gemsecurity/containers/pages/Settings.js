@@ -10,6 +10,8 @@ import { useDispatch } from 'react-redux';
 import { fetchSettings } from '@Redux/settingsSlice';
 import { setModules } from '@Utils/nav';
 import { useSettingsTab } from '@Utils/settingsTabs';
+import { hasLicense } from '@Utils/license';
+import License from '@Containers/pages/License';
 import { isPro, ProBadge } from '@Components/ui/Pro';
 
 const KEYS = [
@@ -287,6 +289,8 @@ export default function Settings() {
 					</div>
 				</Card>
 			) }
+
+			{ tab === 'license' && hasLicense() && <License /> }
 
 			</div>
 		</div>

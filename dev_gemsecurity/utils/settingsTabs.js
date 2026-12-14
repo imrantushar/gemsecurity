@@ -1,5 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { __ } from '@wordpress/i18n';
+import { hasLicense } from '@Utils/license';
 
 export const SETTINGS_PAGE = 'gemsecurity-settings';
 
@@ -8,8 +9,9 @@ export function getSettingsTabs( pro ) {
 	return [
 		{ id: 'general', label: __( 'General', 'gemsecurity' ), icon: 'cog' },
 		{ id: 'compliance', label: __( 'Compliance & SIEM', 'gemsecurity' ), icon: 'shield' },
-		{ id: 'maintenance', label: __( 'Maintenance & recovery', 'gemsecurity' ), icon: 'lock' },
+		{ id: 'maintenance', label: __( 'Maintenance', 'gemsecurity' ), icon: 'lock' },
 		...( pro ? [ { id: 'portability', label: __( 'Import / export', 'gemsecurity' ), icon: 'layers' } ] : [] ),
+		...( hasLicense() ? [ { id: 'license', label: __( 'License', 'gemsecurity' ), icon: 'lock' } ] : [] ),
 	];
 }
 

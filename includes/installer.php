@@ -443,6 +443,11 @@ class Installer {
 			'two_factor_enabled'           => false,
 			'two_factor_enforced_roles'    => [],
 
+			// Passkeys (WebAuthn).
+			'passkeys_enabled'             => false,
+			'passkeys_roles'               => [],
+			'passkeys_usernameless'        => true,
+
 			// Social / OAuth login.
 			'social_login_enabled'         => false,
 			'social_allow_registration'    => true,
