@@ -4,7 +4,7 @@ Tags: security, social login, recaptcha, firewall, two factor authentication
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.3.0
 License: GPL-3.0+
 License URI: http://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -261,7 +261,7 @@ Yes. Everything described above works in the free plugin. Pro adds active threat
 
 == Changelog ==
 
-= 1.2.3 - 14/12/2026 =
+= 1.3.0 - 14/12/2026 =
 * Added - Passkey sign-in with Face ID, Touch ID, Windows Hello or a security key. It is off by default: turn it on from the Two-Factor page and add passkeys from your profile.
 * Added - A License tab in Settings, shown with GemSecurity Pro: activate or deactivate a key, check for updates, roll back and choose the beta channel.
 * Added - Admin screens for Site Connect and single sign-on, including a setup wizard, a login button title and logo, role access and a Laravel app connection. These features require GemSecurity Pro.
