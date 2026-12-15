@@ -192,6 +192,7 @@ const ENFORCE_KEYS = [ 'two_factor_enabled', 'two_factor_enforced_roles', 'passk
 
 function Enforcement() {
 	const { form, setField, save, saving, dirty } = useSettingsForm( ENFORCE_KEYS );
+	const toast = useToast();
 	const roles = GS.roles || {};
 	const enforced = form.two_factor_enforced_roles || [];
 
@@ -209,7 +210,7 @@ function Enforcement() {
 			<Card title={ __( 'Passkeys', 'gemsecurity' ) } description={ __( 'Let people sign in with Face ID, Touch ID, Windows Hello or a security key. A passkey already proves who they are, so it replaces the second step.', 'gemsecurity' ) }>
 				<Toggle
 					label={ __( 'Enable passkey sign-in', 'gemsecurity' ) }
-					description={ __( 'Adds a "Sign in with a passkey" button to the login page and a Passkeys section to each profile. Use the [gemsecurity_passkeys] shortcode to let members add and manage their passkeys from any front-end page. Requires HTTPS.','gemsecurity' ) }
+					description={ __( 'Adds a "Sign in with a passkey" button to the login page and a Passkeys section to each profile. Requires HTTPS.', 'gemsecurity' ) }
 					checked={ form.passkeys_enabled }
 					onChange={ ( v ) => setField( 'passkeys_enabled', v ) }
 				/>
@@ -232,6 +233,24 @@ function Enforcement() {
 						disabled={ ! form.passkeys_enabled }
 					/>
 				</Field>
+				{ form.passkeys_enabled && (
+					<Field label={ __( 'Passkey Manager', 'gemsecurity' ) }>
+						<div style={ { display: 'flex', gap: 8, alignItems: 'center' } }>
+							<TextInput readOnly value="[gemsecurity_passkeys]" onFocus={ ( e ) => e.target.select() } />
+							<Button
+								variant="secondary"
+								type="button"
+								aria-label={ __( 'Copy shortcode', 'gemsecurity' ) }
+								onClick={ () => {
+									navigator.clipboard?.writeText( '[gemsecurity_passkeys]' );
+									toast( __( 'Shortcode copied.', 'gemsecurity' ), 'success' );
+								} }
+							>
+								{ __( 'Copy', 'gemsecurity' ) }
+							</Button>
+						</div>
+					</Field>
+				) }
 			</Card>
 
 			<Card title={ __( 'Require two-factor by role', 'gemsecurity' ) } description={ __( 'Selected roles must pass a second step at login. Users without an app get an emailed code automatically.', 'gemsecurity' ) }>
