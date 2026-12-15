@@ -209,7 +209,7 @@ function Enforcement() {
 			<Card title={ __( 'Passkeys', 'gemsecurity' ) } description={ __( 'Let people sign in with Face ID, Touch ID, Windows Hello or a security key. A passkey already proves who they are, so it replaces the second step.', 'gemsecurity' ) }>
 				<Toggle
 					label={ __( 'Enable passkey sign-in', 'gemsecurity' ) }
-					description={ __( 'Adds a "Sign in with a passkey" button to the login page and a Passkeys section to each profile. Requires HTTPS.', 'gemsecurity' ) }
+					description={ __( 'Adds a "Sign in with a passkey" button to the login page and a Passkeys section to each profile. Use the [gemsecurity_passkeys] shortcode to let members add and manage their passkeys from any front-end page. Requires HTTPS.','gemsecurity' ) }
 					checked={ form.passkeys_enabled }
 					onChange={ ( v ) => setField( 'passkeys_enabled', v ) }
 				/>
