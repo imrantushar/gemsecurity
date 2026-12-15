@@ -87,6 +87,7 @@ class Passkeys {
 		add_action( 'edit_user_profile', [ $self, 'render_admin_revoke' ] );
 		add_action( 'admin_enqueue_scripts', [ $self, 'profile_assets' ] );
 		add_action( 'delete_user', [ PasskeyStore::class, 'delete_all_for_user' ] );
+		add_shortcode( 'gemsecurity_passkeys', [ $self, 'render_shortcode' ] );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -645,14 +646,43 @@ class Passkeys {
 		}
 		echo '<h2>' . esc_html__( 'Passkeys', 'gemsecurity' ) . '</h2>';
 		echo '<table class="form-table" role="presentation"><tr><th>' . esc_html__( 'Sign in without a password', 'gemsecurity' ) . '</th><td>';
-		echo '<div id="gemsec-passkeys-profile"><ul></ul>';
-		// No name attribute: it sits inside the profile form and must not be submitted with it.
-		echo '<p><label for="gemsec-passkey-password">' . esc_html__( 'Current password', 'gemsecurity' ) . '</label><br><input type="password" id="gemsec-passkey-password" class="regular-text" autocomplete="current-password"></p>';
-		echo '<button type="button" class="button" data-gemsec-passkey-add>' . esc_html__( 'Add a passkey', 'gemsecurity' ) . '</button>';
-		echo '<p class="msg" role="status" aria-live="polite"></p>';
-		echo '<p class="description">' . esc_html__( 'Use Face ID, Touch ID, Windows Hello, your phone, or a security key instead of typing a password. Passkeys are verified with your fingerprint, face or device PIN, so no second step is needed.', 'gemsecurity' ) . '</p>';
-		echo '<p class="description">' . esc_html__( 'Changing or resetting your password removes all your passkeys.', 'gemsecurity' ) . '</p>';
-		echo '</div></td></tr></table>';
+		echo $this->manager_markup(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where built.
+		echo '</td></tr></table>';
+	}
+
+	/** The add/list/remove widget shared by the profile screen and the shortcode. */
+	private function manager_markup() {
+		$html  = '<div id="gemsec-passkeys-profile"><ul></ul>';
+		// No name attribute: it may sit inside a form and must not be submitted with it.
+		$html .= '<p><label for="gemsec-passkey-password">' . esc_html__( 'Current password', 'gemsecurity' ) . '</label><br><input type="password" id="gemsec-passkey-password" class="regular-text" autocomplete="current-password"></p>';
+		$html .= '<button type="button" class="button" data-gemsec-passkey-add>' . esc_html__( 'Add a passkey', 'gemsecurity' ) . '</button>';
+		$html .= '<p class="msg" role="status" aria-live="polite"></p>';
+		$html .= '<p class="description">' . esc_html__( 'Use Face ID, Touch ID, Windows Hello, your phone, or a security key instead of typing a password. Passkeys are verified with your fingerprint, face or device PIN, so no second step is needed.', 'gemsecurity' ) . '</p>';
+		$html .= '<p class="description">' . esc_html__( 'Changing or resetting your password removes all your passkeys.', 'gemsecurity' ) . '</p>';
+		$html .= '</div>';
+		return $html;
+	}
+
+	/**
+	 * [gemsecurity_passkeys] — lets a signed-in member add, rename and remove
+	 * their own passkeys from any front-end page.
+	 */
+	public function render_shortcode() {
+		if ( ! is_user_logged_in() ) {
+			return '<p class="gemsec-passkeys-login">' . sprintf(
+				/* translators: %s: link to the sign-in page. */
+				esc_html__( 'Please %s to manage your passkeys.', 'gemsecurity' ),
+				'<a href="' . esc_url( wp_login_url( get_permalink() ? get_permalink() : home_url() ) ) . '">' . esc_html__( 'log in', 'gemsecurity' ) . '</a>'
+			) . '</p>';
+		}
+		if ( ! self::user_allowed( wp_get_current_user() ) ) {
+			return '<p>' . esc_html__( 'Passkeys are not available for your account.', 'gemsecurity' ) . '</p>';
+		}
+		$this->enqueue_script( [ 'mode' => 'profile' ] );
+		wp_register_style( 'gemsecurity-passkeys', false, [], GEMSECURITY_VERSION );
+		wp_enqueue_style( 'gemsecurity-passkeys' );
+		wp_add_inline_style( 'gemsecurity-passkeys', '#gemsec-passkeys-profile ul{list-style:none;margin:0 0 12px;padding:0;max-width:640px}#gemsec-passkeys-profile li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid #c3c4c7;margin:0 0 6px}#gemsec-passkeys-profile .meta{color:#646970;font-size:12px}#gemsec-passkeys-profile .msg{margin:6px 0 0}#gemsec-passkeys-profile input{max-width:100%}' );
+		return $this->manager_markup();
 	}
 
 	/** On someone else's profile an administrator can only revoke, never add. */
