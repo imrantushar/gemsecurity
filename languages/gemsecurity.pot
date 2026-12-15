@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-14T06:35:27+00:00\n"
+"POT-Creation-Date: 2026-12-14T14:55:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: gemsecurity\n"
@@ -2142,7 +2142,7 @@ msgid "Administrator signed in"
 msgstr ""
 
 #: includes/modules/magic-login.php:220
-#: includes/modules/magic-login.php:322
+#: includes/modules/magic-login.php:331
 msgid "This sign-in link is invalid, has expired, or was already used. Request a new one below."
 msgstr ""
 
@@ -2171,7 +2171,7 @@ msgid "Use the button below to sign in. The link works once and expires in %d mi
 msgstr ""
 
 #: includes/modules/magic-login.php:299
-#: includes/modules/magic-login.php:415
+#: includes/modules/magic-login.php:424
 msgid "Sign in"
 msgstr ""
 
@@ -2179,108 +2179,127 @@ msgstr ""
 msgid "If you did not ask for this link, ignore this email — nobody can sign in without it."
 msgstr ""
 
-#: includes/modules/magic-login.php:362
-#: includes/modules/magic-login.php:378
-#: includes/modules/magic-login.php:429
+#: includes/modules/magic-login.php:371
+#: includes/modules/magic-login.php:387
+#: includes/modules/magic-login.php:438
 msgid "Email me a sign-in link"
 msgstr ""
 
-#: includes/modules/magic-login.php:370
+#: includes/modules/magic-login.php:379
 #: assets/build/backend.1.3.0.js:44
 msgid "Username or Email Address"
 msgstr ""
 
-#: includes/modules/magic-login.php:383
+#: includes/modules/magic-login.php:392
 #: includes/modules/two-factor.php:855
 msgid "← Back to login"
 msgstr ""
 
-#: includes/modules/magic-login.php:390
+#: includes/modules/magic-login.php:399
 msgid "Confirm sign-in"
 msgstr ""
 
 #. translators: %s: user display name.
-#: includes/modules/magic-login.php:398
+#: includes/modules/magic-login.php:407
 #, php-format
 msgid "Sign in as %s?"
 msgstr ""
 
-#: includes/modules/magic-login.php:412
+#: includes/modules/magic-login.php:421
 msgid "Remember Me"
 msgstr ""
 
-#: includes/modules/passkeys.php:159
-#: includes/modules/passkeys.php:208
+#: includes/modules/passkeys.php:223
+#: includes/modules/passkeys.php:272
 msgid "You have reached the passkey limit. Remove one to add another."
 msgstr ""
 
-#: includes/modules/passkeys.php:205
-#: includes/modules/passkeys.php:323
+#: includes/modules/passkeys.php:269
+#: includes/modules/passkeys.php:428
 msgid "That request expired. Please try again."
 msgstr ""
 
-#: includes/modules/passkeys.php:214
+#: includes/modules/passkeys.php:278
 msgid "The passkey response was malformed."
 msgstr ""
 
-#: includes/modules/passkeys.php:221
+#: includes/modules/passkeys.php:285
 msgid "We could not verify that passkey. Please try again."
 msgstr ""
 
-#: includes/modules/passkeys.php:226
+#: includes/modules/passkeys.php:290
 msgid "This passkey is already registered."
 msgstr ""
 
 #. translators: %s: date the passkey was added.
-#: includes/modules/passkeys.php:242
+#: includes/modules/passkeys.php:306
 #, php-format
 msgid "Passkey added %s"
 msgstr ""
 
-#: includes/modules/passkeys.php:258
+#: includes/modules/passkeys.php:322
 msgid "Could not save the passkey."
 msgstr ""
 
-#: includes/modules/passkeys.php:272
-msgid "Give the passkey a name."
-msgstr ""
-
-#: includes/modules/passkeys.php:276
-#: includes/modules/passkeys.php:285
-msgid "Passkey not found."
-msgstr ""
-
-#: includes/modules/passkeys.php:296
-#: includes/modules/passkeys.php:318
+#: includes/modules/passkeys.php:338
+#: includes/modules/passkeys.php:401
+#: includes/modules/passkeys.php:423
 msgid "Too many attempts. Please wait a few minutes."
 msgstr ""
 
-#: includes/modules/passkeys.php:315
-#: includes/modules/passkeys.php:460
+#: includes/modules/passkeys.php:347
+msgid "Enter your current password to add a passkey."
+msgstr ""
+
+#: includes/modules/passkeys.php:358
+msgid "A passkey was added to your account"
+msgstr ""
+
+#. translators: 1: passkey name, 2: username.
+#: includes/modules/passkeys.php:363
+#, php-format
+msgid "The passkey \"%1$s\" can now sign in to the account \"%2$s\"."
+msgstr ""
+
+#: includes/modules/passkeys.php:368
+msgid "If this was not you, change your password now. That removes every passkey on the account."
+msgstr ""
+
+#: includes/modules/passkeys.php:377
+msgid "Give the passkey a name."
+msgstr ""
+
+#: includes/modules/passkeys.php:381
+#: includes/modules/passkeys.php:390
+msgid "Passkey not found."
+msgstr ""
+
+#: includes/modules/passkeys.php:420
+#: includes/modules/passkeys.php:580
 msgid "Passkey sign-in failed. Try again or use your password."
 msgstr ""
 
-#: includes/modules/passkeys.php:458
+#: includes/modules/passkeys.php:578
 msgid "This browser does not support passkeys."
 msgstr ""
 
-#: includes/modules/passkeys.php:459
+#: includes/modules/passkeys.php:579
 msgid "Passkey request was cancelled."
 msgstr ""
 
-#: includes/modules/passkeys.php:461
+#: includes/modules/passkeys.php:581
 msgid "Passkey added."
 msgstr ""
 
-#: includes/modules/passkeys.php:462
+#: includes/modules/passkeys.php:582
 msgid "No passkeys yet."
 msgstr ""
 
-#: includes/modules/passkeys.php:463
+#: includes/modules/passkeys.php:583
 msgid "Rename"
 msgstr ""
 
-#: includes/modules/passkeys.php:464
+#: includes/modules/passkeys.php:584
 #: assets/build/backend.1.3.0.js:23
 #: assets/build/backend.1.3.0.js:31
 #: assets/build/backend.1.3.0.js:35
@@ -2289,56 +2308,85 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: includes/modules/passkeys.php:465
+#: includes/modules/passkeys.php:585
 msgid "Remove this passkey? You will no longer be able to sign in with it."
 msgstr ""
 
-#: includes/modules/passkeys.php:466
+#: includes/modules/passkeys.php:586
 msgid "Name this passkey"
 msgstr ""
 
-#: includes/modules/passkeys.php:467
+#: includes/modules/passkeys.php:587
 msgid "Synced"
 msgstr ""
 
-#: includes/modules/passkeys.php:468
+#: includes/modules/passkeys.php:588
 msgid "This device only"
 msgstr ""
 
-#: includes/modules/passkeys.php:469
+#: includes/modules/passkeys.php:589
 msgid "Added"
 msgstr ""
 
-#: includes/modules/passkeys.php:470
+#: includes/modules/passkeys.php:590
 #: assets/build/backend.1.3.0.js:29
 msgid "Last used"
 msgstr ""
 
-#: includes/modules/passkeys.php:471
+#: includes/modules/passkeys.php:591
 #: assets/build/backend.1.3.0.js:29
 #: assets/build/backend.1.3.0.js:43
 msgid "never"
 msgstr ""
 
-#: includes/modules/passkeys.php:500
+#: includes/modules/passkeys.php:592
+msgid "Enter your current password first."
+msgstr ""
+
+#: includes/modules/passkeys.php:593
+msgid "All passkeys removed."
+msgstr ""
+
+#: includes/modules/passkeys.php:594
+msgid "Remove all passkeys for this user?"
+msgstr ""
+
+#: includes/modules/passkeys.php:623
 msgid "Sign in with a passkey"
 msgstr ""
 
-#: includes/modules/passkeys.php:517
+#: includes/modules/passkeys.php:646
+#: includes/modules/passkeys.php:663
 #: assets/build/backend.1.3.0.js:26
 msgid "Passkeys"
 msgstr ""
 
-#: includes/modules/passkeys.php:518
+#: includes/modules/passkeys.php:647
 msgid "Sign in without a password"
 msgstr ""
 
-#: includes/modules/passkeys.php:520
+#: includes/modules/passkeys.php:650
+msgid "Current password"
+msgstr ""
+
+#: includes/modules/passkeys.php:651
 msgid "Add a passkey"
 msgstr ""
 
-#: includes/modules/passkeys.php:522
+#: includes/modules/passkeys.php:653
 msgid "Use Face ID, Touch ID, Windows Hello, your phone, or a security key instead of typing a password. Passkeys are verified with your fingerprint, face or device PIN, so no second step is needed."
+msgstr ""
+
+#: includes/modules/passkeys.php:654
+msgid "Changing or resetting your password removes all your passkeys."
+msgstr ""
+
+#: includes/modules/passkeys.php:664
+msgid "Revoke access"
+msgstr ""
+
+#: includes/modules/passkeys.php:665
+msgid "Remove all passkeys"
 msgstr ""
 
 #. translators: %d: minimum password length.
@@ -2382,32 +2430,32 @@ msgid "Change it now"
 msgstr ""
 
 #. translators: %s: lost-password URL.
-#: includes/modules/password-rotation.php:82
+#: includes/modules/password-rotation.php:84
 #, php-format
 msgid "<strong>Password reset required.</strong> Your password must be changed before you can sign in. <a href=\"%s\">Set a new password</a> — a link was emailed to you."
 msgstr ""
 
-#: includes/modules/password-rotation.php:214
+#: includes/modules/password-rotation.php:216
 msgid "Your password has reached the age limit set by this site’s security policy."
 msgstr ""
 
-#: includes/modules/password-rotation.php:215
+#: includes/modules/password-rotation.php:217
 msgid "An administrator has required every affected account to choose a new password."
 msgstr ""
 
-#: includes/modules/password-rotation.php:220
+#: includes/modules/password-rotation.php:222
 msgid "Choose a new password to continue"
 msgstr ""
 
-#: includes/modules/password-rotation.php:225
+#: includes/modules/password-rotation.php:227
 msgid "Your current password no longer works and any signed-in sessions have been ended. Use the button below to set a new one."
 msgstr ""
 
-#: includes/modules/password-rotation.php:227
+#: includes/modules/password-rotation.php:229
 msgid "Set a new password"
 msgstr ""
 
-#: includes/modules/password-rotation.php:231
+#: includes/modules/password-rotation.php:233
 msgid "If the link has expired, use “Lost your password?” on the sign-in page — it works the same way."
 msgstr ""
 
@@ -2756,17 +2804,17 @@ msgstr ""
 msgid "No account is linked to this profile and registration is disabled."
 msgstr ""
 
-#: includes/modules/social-login.php:1077
+#: includes/modules/social-login.php:1080
 msgid "or sign in with"
 msgstr ""
 
 #. translators: %s: social-login provider name (e.g. Google, Facebook).
-#: includes/modules/social-login.php:1088
+#: includes/modules/social-login.php:1091
 #, php-format
 msgid "Continue with %s"
 msgstr ""
 
-#: includes/modules/social-login.php:1140
+#: includes/modules/social-login.php:1143
 msgid "Sign-in error"
 msgstr ""
 
