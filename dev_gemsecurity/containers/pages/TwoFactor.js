@@ -192,6 +192,7 @@ const ENFORCE_KEYS = [ 'two_factor_enabled', 'two_factor_enforced_roles', 'passk
 
 function Enforcement() {
 	const { form, setField, save, saving, dirty } = useSettingsForm( ENFORCE_KEYS );
+	const toast = useToast();
 	const roles = GS.roles || {};
 	const enforced = form.two_factor_enforced_roles || [];
 
@@ -232,6 +233,24 @@ function Enforcement() {
 						disabled={ ! form.passkeys_enabled }
 					/>
 				</Field>
+				{ form.passkeys_enabled && (
+					<Field label={ __( 'Passkey Manager', 'gemsecurity' ) }>
+						<div style={ { display: 'flex', gap: 8, alignItems: 'center' } }>
+							<TextInput readOnly value="[gemsecurity_passkeys]" onFocus={ ( e ) => e.target.select() } />
+							<Button
+								variant="secondary"
+								type="button"
+								aria-label={ __( 'Copy shortcode', 'gemsecurity' ) }
+								onClick={ () => {
+									navigator.clipboard?.writeText( '[gemsecurity_passkeys]' );
+									toast( __( 'Shortcode copied.', 'gemsecurity' ), 'success' );
+								} }
+							>
+								{ __( 'Copy', 'gemsecurity' ) }
+							</Button>
+						</div>
+					</Field>
+				) }
 			</Card>
 
 			<Card title={ __( 'Require two-factor by role', 'gemsecurity' ) } description={ __( 'Selected roles must pass a second step at login. Users without an app get an emailed code automatically.', 'gemsecurity' ) }>
