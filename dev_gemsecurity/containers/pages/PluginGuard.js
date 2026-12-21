@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { __, sprintf } from '@wordpress/i18n';
 import api from '@Utils/api';
 import { useToast } from '@Components/ui/Toast';
@@ -51,7 +52,16 @@ export default function PluginGuard() {
 	const toast = useToast();
 	const [ data, setData ] = useState( null );
 	const [ busy, setBusy ] = useState( '' );
-	const [ tab, setTab ] = useState( 'plugins' );
+	const { search } = useLocation();
+	const TABS = [ 'plugins', 'lock', 'shield', 'mu', 'themes', 'preapprove', 'activity' ];
+	// A notice can deep-link to a tab (e.g. the Install Lock notice → ?tab=lock).
+	const linkedTab = new URLSearchParams( search ).get( 'tab' );
+	const [ tab, setTab ] = useState( TABS.includes( linkedTab ) ? linkedTab : 'plugins' );
+	useEffect( () => {
+		if ( TABS.includes( linkedTab ) ) {
+			setTab( linkedTab );
+		}
+	}, [ linkedTab ] );
 	const [ setup, setSetup ] = useState( false );
 	const [ picked, setPicked ] = useState( {} );
 	const [ pre, setPre ] = useState( { type: 'plugin', slug: '' } );
