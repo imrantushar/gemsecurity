@@ -262,6 +262,7 @@ Yes. Everything described above works in the free plugin. Pro adds active threat
 == Changelog ==
 
 = 1.3.1 - 21/12/2026 =
+* Changed - Pro add-ons on the Addons page now have a clear Upgrade button and line up with the other cards.
 * Added - The features GemSecurity Pro adds (Threat Defense, Virtual Patch, Geolocation, Site Connect, Payment Integrity, Incident Response, Monitoring) now appear in the menu with a PRO pill while Pro is not active. Each page explains the feature and links to the upgrade; no Pro code is included.
 * Fixed - The "Unlock temporarily" link in the Install Lock notice now opens Plugin Guard on the Install Lock tab instead of the Plugins tab.
 * Fixed - The setup wizard's Back and Continue buttons now stay pinned to the bottom of the screen on long steps.

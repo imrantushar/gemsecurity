@@ -190,7 +190,15 @@
 #gemsecuritywrap.gemsecuritywrap .gs-module-card {
 	flex-direction: column; align-items: stretch; gap: 12px; padding: 20px; border-radius: 8px; border-color: var(--gs-border) !important;
 	&:not(.is-active) { background: color-mix(in srgb, var(--gs-surface) 60%, var(--gs-bg)); }
-	&__top { display: flex; align-items: center; justify-content: space-between; }
+	&__top { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+	&__head { display: flex; align-items: center; gap: 8px; min-height: 24px; .gs-pro-badge { margin-left: 0; } }
+	&.is-locked { opacity: 1; .gs-module-card__title { color: var(--gs-text); } .gs-module-card__desc { color: var(--gs-muted); } }
+	.gs-modules__upsell {
+		display: inline-flex; align-items: center; gap: 4px; padding: 5px 14px; border-radius: 999px;
+		background: var(--gs-primary); color: #fff !important; font-size: 12px; font-weight: 600; text-decoration: none;
+		transition: filter .15s;
+		&:hover { filter: brightness(1.08); }
+	}
 	&__icon { width: 40px; height: 40px; border-radius: 8px; background: var(--gs-accent-soft); }
 	&__title { font-size: 16px; font-weight: 500; }
 	&__desc { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--gs-muted); }
