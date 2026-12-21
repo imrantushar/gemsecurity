@@ -314,9 +314,69 @@ class Registry {
 		 *
 		 * @param array<string,array> $modules
 		 */
-		self::$descriptors_cache = apply_filters( 'gemsecurity/modules', $modules );
+		self::$descriptors_cache = self::with_pro_teasers( apply_filters( 'gemsecurity/modules', $modules ) );
 
 		return self::$descriptors_cache;
+	}
+
+	/**
+	 * Menu entries for the features GemSecurity Pro adds, shown while Pro is not
+	 * active so they can be found. They carry no code (`classes` is empty): the
+	 * page only explains the feature and links to the upgrade. Pro's own
+	 * descriptors, when present, always win.
+	 *
+	 * @param array<string,array> $modules
+	 * @return array<string,array>
+	 */
+	private static function with_pro_teasers( $modules ) {
+		if ( Helper::is_pro_active() ) {
+			return $modules;
+		}
+
+		$slug   = GEMSECURITY_PLUGIN_SLUG;
+		$teased = [
+			'threats'           => [ 'after' => 'anti-spam', 'icon' => 'zap', 'category' => 'firewall' ],
+			'virtual-patch'     => [ 'after' => 'threats', 'icon' => 'shield', 'category' => 'firewall' ],
+			'geolocation'       => [ 'after' => 'social-login', 'icon' => 'globe', 'category' => 'access' ],
+			'site-connect'      => [ 'after' => 'geolocation', 'icon' => 'users', 'category' => 'access' ],
+			'payment-integrity' => [ 'after' => 'plugin-guard', 'icon' => 'lock', 'category' => 'scanning' ],
+			'incident-response' => [ 'after' => 'payment-integrity', 'icon' => 'alert', 'category' => 'scanning' ],
+			'monitoring'        => [ 'after' => 'logs', 'icon' => 'globe', 'category' => 'maintenance' ],
+		];
+
+		foreach ( $teased as $id => $def ) {
+			if ( isset( $modules[ $id ] ) ) {
+				continue;
+			}
+			$after = $def['after'];
+			unset( $def['after'] );
+			$def += [
+				'id'            => $id,
+				'core'          => false,
+				'is_pro'        => true,
+				'recommended'   => false,
+				'page_slug'     => $slug . '-' . $id,
+				'classes'       => [],
+				'settings_keys' => [],
+			];
+			$def['group'] = self::default_group( $id, $def['category'] );
+
+			$out = [];
+			$put = false;
+			foreach ( $modules as $key => $m ) {
+				$out[ $key ] = $m;
+				if ( $key === $after ) {
+					$out[ $id ] = $def;
+					$put        = true;
+				}
+			}
+			if ( ! $put ) {
+				$out[ $id ] = $def;
+			}
+			$modules = $out;
+		}
+
+		return $modules;
 	}
 
 	/**

@@ -311,7 +311,7 @@ class PluginGuard {
 			'<div class="notice notice-info"><p><strong>%s</strong> %s <a href="%s">%s</a></p></div>',
 			esc_html__( 'GemSecurity Install Lock:', 'gemsecurity' ),
 			esc_html( $modes[ self::lock_mode() ] ),
-			esc_url( self::page_url() ),
+			esc_url( self::page_url( 'lock' ) ),
 			esc_html__( 'Unlock temporarily', 'gemsecurity' )
 		);
 	}
@@ -1034,8 +1034,9 @@ class PluginGuard {
 		return is_array( $e ) ? $e : [];
 	}
 
-	public static function page_url() {
-		return admin_url( 'admin.php?page=gemsecurity-plugin-guard' );
+	public static function page_url( $tab = '' ) {
+		$url = admin_url( 'admin.php?page=gemsecurity-plugin-guard' );
+		return $tab ? add_query_arg( 'tab', $tab, $url ) : $url;
 	}
 
 	/** Explain blocked activations on the Plugins screen. */
