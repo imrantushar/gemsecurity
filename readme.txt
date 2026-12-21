@@ -4,7 +4,7 @@ Tags: security, social login, recaptcha, firewall, two factor authentication
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPL-3.0+
 License URI: http://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -261,13 +261,17 @@ Yes. Everything described above works in the free plugin. Pro adds active threat
 
 == Changelog ==
 
-= 1.3.1 - 21/12/2026 =
+= 1.3.2 - 22/12/2026 =
 * Changed - Pro add-ons on the Addons page now have a clear Upgrade button and line up with the other cards.
 * Added - The features GemSecurity Pro adds (Threat Defense, Virtual Patch, Geolocation, Site Connect, Payment Integrity, Incident Response, Monitoring) now appear in the menu with a PRO pill while Pro is not active. Each page explains the feature and links to the upgrade; no Pro code is included.
 * Fixed - The "Unlock temporarily" link in the Install Lock notice now opens Plugin Guard on the Install Lock tab instead of the Plugins tab.
 * Fixed - The setup wizard's Back and Continue buttons now stay pinned to the bottom of the screen on long steps.
 * Added - Settings → License now shows an Upgrade to Pro card, listing what Pro adds, while GemSecurity Pro is not active.
 * Added - A dedicated Passkeys page under Login & Access, so passkey settings are easy to find. They moved out of the Two-Factor page, which now links to it.
+* Changed - The Upgrade to Pro links now go to gemsecurity.site.
+* Changed - Data is kept when the plugin is deleted unless an admin opts in to removing it, with a second confirmation.
+
+= 1.3.1 - 21/12/2026 =
 * Added - A `[gemsecurity_passkeys]` shortcode so signed-in members can add, rename and remove their own passkeys from any front-end page. The passkey settings show a copyable shortcode once passkeys are turned on.
 * Fixed - Sign-in rules now apply to passwordless logins (passkeys and magic links), and passkeys are hardened against misuse.
 * Changed - A failed magic-login email now writes a warning to the activity log.
