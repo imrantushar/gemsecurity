@@ -1072,9 +1072,7 @@ class SocialLogin {
 		$out = '';
 		if ( $frontend && ! self::$style_printed ) {
 			self::$style_printed = true;
-			wp_register_style( 'gemsecurity-social-front', false, [], GEMSECURITY_VERSION );
-			wp_enqueue_style( 'gemsecurity-social-front' );
-			wp_add_inline_style( 'gemsecurity-social-front', self::css() );
+			wp_enqueue_style( 'gemsecurity-social', GEMSECURITY_ASSETS_URI . 'css/social-login.css', [], GEMSECURITY_VERSION );
 		}
 
 		$out .= '<div class="gemsec-social"><div class="gemsec-social__sep"><span>' . esc_html__( 'or sign in with', 'gemsecurity' ) . '</span></div>';
@@ -1084,9 +1082,9 @@ class SocialLogin {
 				site_url( 'wp-login.php' )
 			);
 			$out .= sprintf(
-				'<a class="gemsec-social__btn" href="%s" style="--gemsec-c:%s"><span>%s</span></a>',
+				'<a class="gemsec-social__btn gemsec-social__btn--%s" href="%s"><span>%s</span></a>',
+				esc_attr( $key ),
 				esc_url( $url ),
-				esc_attr( $meta['color'] ),
 				/* translators: %s: social-login provider name (e.g. Google, Facebook). */
 				esc_html( sprintf( __( 'Continue with %s', 'gemsecurity' ), $meta['label'] ) )
 			);
@@ -1108,7 +1106,8 @@ class SocialLogin {
 		// action renders it above the submit button first and it visibly jumps,
 		// which breaks the "or sign in with" divider layout. Scoped to the
 		// wp-login page only — the front-end forms don't use this hide rule.
-		wp_add_inline_style( 'login', self::css() . '.gemsec-social{opacity:0;transition:opacity .12s;}' );
+		wp_enqueue_style( 'gemsecurity-social', GEMSECURITY_ASSETS_URI . 'css/social-login.css', [ 'login' ], GEMSECURITY_VERSION );
+		wp_enqueue_style( 'gemsecurity-social-wp-login', GEMSECURITY_ASSETS_URI . 'css/social-login-wp-login.css', [ 'gemsecurity-social' ], GEMSECURITY_VERSION );
 
 		// The core `login_form` action fires before the "Log In" submit button,
 		// so the provider buttons would render above it. Slide the block to sit
@@ -1124,17 +1123,6 @@ class SocialLogin {
 			. "}"
 			. "});";
 		wp_add_inline_script( 'jquery', $js );
-	}
-
-	/** Shared button stylesheet (used on wp-login.php and inlined front-end). */
-	private static function css() {
-		return '.gemsec-social{clear:both;margin:24px 0 16px 0;display:block;width:100%;}.gemsec-social__sep{position:relative;text-align:center;margin:18px 0;color:#777;}'
-			. '.gemsec-social__sep:before{content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:#dcdcde;}'
-			. '.gemsec-social__sep span{position:relative;background:#fff;padding:0 10px;font-size:12px;display:inline-block;}'
-			. '.gemsec-social__btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;'
-			. 'margin:8px 0;padding:10px 14px;border-radius:6px;border:1px solid var(--gemsec-c,#2271b1);color:var(--gemsec-c,#2271b1);'
-			. 'background:#fff;text-decoration:none;font-weight:600;transition:all .15s;}'
-			. '.gemsec-social__btn:hover{background:var(--gemsec-c,#2271b1);color:#fff;}';
 	}
 
 	private function bail( $message ) {

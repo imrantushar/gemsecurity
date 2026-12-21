@@ -824,7 +824,7 @@ class TwoFactor {
 		add_action(
 			'login_enqueue_scripts',
 			static function () {
-				wp_add_inline_style( 'login', '.gemsec-login__lead{margin-bottom:14px;}.gemsec-login__center{text-align:center;}' );
+				wp_enqueue_style( 'gemsecurity-login-common', GEMSECURITY_ASSETS_URI . 'css/login-common.css', [ 'login' ], GEMSECURITY_VERSION );
 			}
 		);
 		login_header( __( 'Two-Factor Authentication', 'gemsecurity' ), '', $error ? new \WP_Error( 'gemsec_2fa', $error ) : null );

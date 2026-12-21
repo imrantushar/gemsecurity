@@ -118,7 +118,7 @@ class Captcha {
 	public function enqueue() {
 		$this->enqueue_script();
 		// Minimal spacing for the widget on wp-login.php.
-		wp_add_inline_style( 'login', '.gs-captcha{margin:0 0 16px;}' );
+		wp_enqueue_style( 'gemsecurity-captcha', GEMSECURITY_ASSETS_URI . 'css/captcha.css', [ 'login' ], GEMSECURITY_VERSION );
 	}
 
 	/**

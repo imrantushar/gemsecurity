@@ -437,14 +437,7 @@ class MagicLogin {
 	}
 
 	public function styles() {
-		wp_add_inline_style( 'login', self::css() );
-	}
-
-	private static function css() {
-		return '.gemsec-magic{clear:both;margin:16px 0 0;text-align:center;}'
-			. '.gemsec-magic__btn{display:block;box-sizing:border-box;width:100%;padding:8px 14px;border:1px solid #2271b1;border-radius:3px;'
-			. 'color:#2271b1;background:#fff;text-decoration:none;font-weight:600;}'
-			. '.gemsec-magic__btn:hover{background:#2271b1;color:#fff;}'
-			. '.gemsec-login__lead{margin-bottom:14px;}';
+		wp_enqueue_style( 'gemsecurity-login-common', GEMSECURITY_ASSETS_URI . 'css/login-common.css', [ 'login' ], GEMSECURITY_VERSION );
+		wp_enqueue_style( 'gemsecurity-magic-login', GEMSECURITY_ASSETS_URI . 'css/magic-login.css', [ 'gemsecurity-login-common' ], GEMSECURITY_VERSION );
 	}
 }

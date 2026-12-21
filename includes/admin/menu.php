@@ -128,9 +128,7 @@ class Menu {
 	 * every admin page because the submenu is always present in the DOM.
 	 */
 	public function menu_badge_styles() {
-		wp_register_style( 'gemsecurity-menu', false, [], GEMSECURITY_VERSION );
-		wp_enqueue_style( 'gemsecurity-menu' );
-		wp_add_inline_style( 'gemsecurity-menu', '#adminmenu .gemsec-pro-pill{display:inline-block;margin-left:6px;padding:0 6px;font-size:9px;font-weight:700;line-height:16px;letter-spacing:.4px;border-radius:9px;background:#f59e0b;color:#1f2937;vertical-align:middle;}#adminmenu .gemsec-hidden{display:none !important;}' );
+		wp_enqueue_style( 'gemsecurity-menu', GEMSECURITY_ASSETS_URI . 'css/admin-menu.css', [], GEMSECURITY_VERSION );
 	}
 
 	public function load_main_template() {

@@ -22,6 +22,8 @@ class LoginExtras {
 		$self = new self();
 
 		if ( Helper::get_setting( 'login_honeypot_enabled', true ) ) {
+			add_action( 'wp_enqueue_scripts', [ $self, 'enqueue_honeypot_style' ] );
+			add_action( 'login_enqueue_scripts', [ $self, 'enqueue_honeypot_style' ] );
 			add_action( 'login_form', [ $self, 'honeypot_field' ] );
 			add_action( 'register_form', [ $self, 'honeypot_field' ] );
 			add_filter( 'authenticate', [ $self, 'honeypot_check' ], 5 );
@@ -31,9 +33,15 @@ class LoginExtras {
 
 	/* ---------------- Honeypot ---------------- */
 
+	/** Stylesheet that keeps the honeypot field off-screen. */
+	public function enqueue_honeypot_style() {
+		wp_enqueue_style( 'gemsecurity-honeypot', GEMSECURITY_ASSETS_URI . 'css/honeypot.css', [], GEMSECURITY_VERSION );
+	}
+
 	public function honeypot_field() {
+		$this->enqueue_honeypot_style();
 		// Off-screen, aria-hidden, not tab-reachable — humans never fill it.
-		echo '<div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true">'
+		echo '<div class="gemsec-hp" aria-hidden="true">'
 			. '<label>' . esc_html__( 'Leave this field empty', 'gemsecurity' ) . '</label>'
 			. '<input type="text" name="' . esc_attr( self::HONEYPOT ) . '" value="" tabindex="-1" autocomplete="off" />'
 			. '</div>';
