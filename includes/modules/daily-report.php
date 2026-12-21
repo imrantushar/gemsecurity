@@ -355,9 +355,9 @@ class DailyReport {
 		foreach ( $data['admins'] as $id => $admin ) {
 			$flag = '';
 			if ( in_array( $id, array_map( 'intval', $data['new_admins'] ), true ) ) {
-				$flag = ' <span style="color:#a01919;font-weight:700;">' . esc_html__( '(new)', 'gemsecurity' ) . '</span>';
+				$flag = ' ' . trim( Template::render( 'email/flag', [ 'label' => __( '(new)', 'gemsecurity' ), 'color' => '#a01919' ] ) );
 			} elseif ( ! $admin['whitelisted'] && Helper::get_setting( 'admin_whitelist_enabled', false ) ) {
-				$flag = ' <span style="color:#8a5a00;font-weight:700;">' . esc_html__( '(not on whitelist)', 'gemsecurity' ) . '</span>';
+				$flag = ' ' . trim( Template::render( 'email/flag', [ 'label' => __( '(not on whitelist)', 'gemsecurity' ), 'color' => '#8a5a00' ] ) );
 			}
 			$admin_rows[] = [ esc_html( $admin['login'] ) . $flag, esc_html( $admin['email'] ) ];
 		}
@@ -372,7 +372,7 @@ class DailyReport {
 		$plugin_rows = [];
 		foreach ( $data['plugins'] as $file => $plugin ) {
 			$flag = in_array( $file, $data['new_plugins'], true )
-				? ' <span style="color:#8a5a00;font-weight:700;">' . esc_html__( '(new)', 'gemsecurity' ) . '</span>'
+				? ' ' . trim( Template::render( 'email/flag', [ 'label' => __( '(new)', 'gemsecurity' ), 'color' => '#8a5a00' ] ) )
 				: '';
 			$plugin_rows[] = [ esc_html( $plugin['name'] ) . $flag, esc_html( $plugin['version'] ) ];
 		}
