@@ -4,7 +4,7 @@ Tags: security, social login, recaptcha, firewall, two factor authentication
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPL-3.0+
 License URI: http://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -260,6 +260,13 @@ The ones the in-plugin guides call out: a custom login URL (save the new address
 Yes. Everything described above works in the free plugin. Pro adds active threat protection, malware remediation and scale features.
 
 == Changelog ==
+
+= 1.3.1 - 21/12/2026 =
+* Added - A `[gemsecurity_passkeys]` shortcode so signed-in members can add, rename and remove their own passkeys from any front-end page. The passkey settings show a copyable shortcode once passkeys are turned on.
+* Fixed - Sign-in rules now apply to passwordless logins (passkeys and magic links), and passkeys are hardened against misuse.
+* Changed - A failed magic-login email now writes a warning to the activity log.
+* Changed - Email, two-factor and magic-link markup now lives in a `templates/` folder that themes can override from `{theme}/gemsecurity/`.
+* Changed - Login, admin-bar, social-login, passkey, captcha and honeypot styles are now real stylesheets loaded with WordPress's style functions instead of inline CSS.
 
 = 1.3.0 - 14/12/2026 =
 * Added - Passkey sign-in with Face ID, Touch ID, Windows Hello or a security key. It is off by default: turn it on from the Two-Factor page and add passkeys from your profile.

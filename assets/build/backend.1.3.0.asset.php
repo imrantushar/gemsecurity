@@ -1,9 +1,0 @@
-<?php return array(
-	'dependencies' => array(
-		'react',
-		'react-dom',
-		'react-jsx-runtime',
-		'wp-i18n'
-	),
-	'version' => '990819fa63ea036aadda'
-);
