@@ -768,52 +768,14 @@ class SiteGuard {
 	}
 
 	/**
-	 * Inline CSS for the admin-bar count pill, attached to core's admin-bar
+	 * Stylesheet for the admin-bar count pill, loaded after core's admin-bar
 	 * stylesheet. Only added when the admin bar is actually showing.
 	 */
 	public function admin_bar_css() {
 		if ( ! is_admin_bar_showing() || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$css = <<<'CSS'
-#wpadminbar #wp-admin-bar-gemsecurity > .ab-item { display: flex; align-items: center; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-count,
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-score {
-	display: inline-flex; align-items: center; justify-content: center;
-	min-width: 18px; height: 18px; padding: 0 6px; margin-left: 6px;
-	color: #fff;
-	border-radius: 9px;
-	font-size: 11px; font-weight: 600; line-height: 1;
-}
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-count { background: #00AD6B; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-score--ok   { background: #00AD6B; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-score--warn { background: #FDB022; color: #3B2706; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-score--bad  { background: #E2483D; }
-#wpadminbar #wp-admin-bar-gemsecurity:hover .gemsecurity-ab-count,
-#wpadminbar #wp-admin-bar-gemsecurity.hover .gemsecurity-ab-count,
-#wpadminbar #wp-admin-bar-gemsecurity:hover .gemsecurity-ab-score--ok,
-#wpadminbar #wp-admin-bar-gemsecurity.hover .gemsecurity-ab-score--ok,
-#wpadminbar #wp-admin-bar-gemsecurity:hover .gemsecurity-ab-score--bad,
-#wpadminbar #wp-admin-bar-gemsecurity.hover .gemsecurity-ab-score--bad { color: #fff; }
-/* Dropdown: roomier rows, a clear score header and labelled sections. */
-#wpadminbar #wp-admin-bar-gemsecurity .ab-sub-wrapper { min-width: 260px; }
-#wpadminbar #wp-admin-bar-gemsecurity .ab-submenu { padding: 6px 0; }
-#wpadminbar #wp-admin-bar-gemsecurity .ab-submenu .ab-item { display: flex; align-items: center; gap: 8px; height: auto; min-height: 30px; line-height: 1.4; padding: 4px 14px; white-space: normal; }
-#wpadminbar #wp-admin-bar-gemsecurity .ab-submenu .gemsecurity-ab-score { margin-left: 0; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-scoreitem > .ab-item { padding: 8px 14px 10px; border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: 4px; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-scorehead { display: flex; flex-direction: column; gap: 4px; width: 100%; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-scorehead__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-scorehead__note { font-size: 12px; opacity: .75; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-heading > .ab-item { min-height: 0; padding: 8px 14px 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: #8c8f94 !important; cursor: default; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-check { color: #34d399; font-weight: 700; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-dot--on { background: #34d399; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-dot--off { background: #f87171; }
-#wpadminbar #wp-admin-bar-gemsecurity .gemsecurity-ab-action { margin-left: auto; padding: 1px 8px; border-radius: 10px; background: rgba(255,255,255,.14); font-size: 11px; font-weight: 600; }
-#wpadminbar #wp-admin-bar-gemsecurity-open > .ab-item { margin-top: 4px; border-top: 1px solid rgba(255,255,255,.12); color: #72aee6 !important; }
-CSS;
-		wp_enqueue_style( 'admin-bar' );
-		wp_add_inline_style( 'admin-bar', $css );
+		wp_enqueue_style( 'gemsecurity-admin-bar', GEMSECURITY_ASSETS_URI . 'css/admin-bar.css', [ 'admin-bar' ], GEMSECURITY_VERSION );
 	}
 
 	public function handle_toggle() {

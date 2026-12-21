@@ -1,0 +1,2 @@
+/* Off-screen honeypot fields: humans never see or reach these. */
+.gemsec-hp{position:absolute;left:-9999px;top:-9999px;}

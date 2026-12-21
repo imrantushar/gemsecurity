@@ -1,0 +1,3 @@
+/* wp-login.php only: hide the block until the script has moved it below the
+   "Log In" button, so it does not visibly jump. */
+.gemsec-social{opacity:0;transition:opacity .12s;}

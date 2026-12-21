@@ -616,7 +616,7 @@ class Passkeys {
 			return;
 		}
 		$this->enqueue_script( [ 'mode' => 'login' ] );
-		wp_add_inline_style( 'login', '.gemsec-passkey{margin:0 0 16px}.gemsec-passkey button{width:100%;min-height:40px}.gemsec-passkey-msg{margin:8px 0 0;color:#b32d2e;font-size:13px}' );
+		wp_enqueue_style( 'gemsecurity-passkeys-login', GEMSECURITY_ASSETS_URI . 'css/passkeys-login.css', [ 'login' ], GEMSECURITY_VERSION );
 	}
 
 	public function render_login_button() {
@@ -637,7 +637,7 @@ class Passkeys {
 			return;
 		}
 		$this->enqueue_script( [ 'mode' => 'profile' ] );
-		wp_add_inline_style( 'common', '#gemsec-passkeys-profile ul{margin:0 0 12px;max-width:640px}#gemsec-passkeys-profile li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid #c3c4c7;background:#fff;margin:0 0 6px}#gemsec-passkeys-profile .meta{color:#646970;font-size:12px}#gemsec-passkeys-profile .msg{margin:6px 0 0}' );
+		wp_enqueue_style( 'gemsecurity-passkeys-profile', GEMSECURITY_ASSETS_URI . 'css/passkeys-profile.css', [ 'common' ], GEMSECURITY_VERSION );
 	}
 
 	public function render_profile( $user ) {
@@ -679,38 +679,8 @@ class Passkeys {
 			return '<p>' . esc_html__( 'Passkeys are not available for your account.', 'gemsecurity' ) . '</p>';
 		}
 		$this->enqueue_script( [ 'mode' => 'profile' ] );
-		wp_register_style( 'gemsecurity-passkeys', false, [], GEMSECURITY_VERSION );
-		wp_enqueue_style( 'gemsecurity-passkeys' );
-		wp_add_inline_style( 'gemsecurity-passkeys', self::front_css() );
+		wp_enqueue_style( 'gemsecurity-passkeys', GEMSECURITY_ASSETS_URI . 'css/passkeys-front.css', [], GEMSECURITY_VERSION );
 		return '<div class="gemsec-pk">' . $this->manager_markup() . '</div>';
-	}
-
-	/** Front-end card styled with the GemSecurity design tokens. */
-	private static function front_css() {
-		return <<<'CSS'
-.gemsec-pk{--p:#006BFF;--pd:#0057D1;--bd:#DFE1E5;--tx:#131D2B;--mu:#575E6C;max-width:640px;padding:24px;background:#fff;border:1px solid var(--bd);border-radius:12px;color:var(--tx);font-size:14px;line-height:1.5;box-sizing:border-box}
-.gemsec-pk *{box-sizing:border-box}
-.gemsec-pk ul{list-style:none;margin:0 0 20px;padding:0}
-.gemsec-pk li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--bd);border-radius:8px;background:#F6F7F8;margin:0 0 8px;color:var(--mu)}
-.gemsec-pk li strong{color:var(--tx);font-weight:600}
-.gemsec-pk .meta{color:var(--mu);font-size:12px}
-.gemsec-pk label{display:block;margin:0 0 6px;font-weight:600;color:#374151;font-size:13px}
-.gemsec-pk input[type=password]{display:block;width:100%;max-width:100%;height:40px;padding:0 12px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx);font-size:14px;box-shadow:none;outline:0}
-.gemsec-pk input[type=password]:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(0,107,255,.15)}
-.gemsec-pk p{margin:0 0 16px}
-.gemsec-pk button{cursor:pointer;font:inherit;font-weight:600;border-radius:8px;transition:background .15s,border-color .15s,color .15s}
-.gemsec-pk button[data-gemsec-passkey-add]{height:40px;padding:0 20px;border:1px solid var(--p);background:var(--p);color:#fff}
-.gemsec-pk button[data-gemsec-passkey-add]:hover:not(:disabled){background:var(--pd);border-color:var(--pd)}
-.gemsec-pk button:disabled{opacity:.55;cursor:not-allowed}
-.gemsec-pk li button{height:30px;padding:0 12px;font-size:12px;border:1px solid var(--bd);background:#fff;color:var(--tx)}
-.gemsec-pk li button:hover{border-color:var(--p);color:var(--p)}
-.gemsec-pk li button.button-link-delete{color:#E2483D}
-.gemsec-pk li button.button-link-delete:hover{border-color:#E2483D;color:#E2483D;background:#fdf1f0}
-.gemsec-pk .msg{margin:12px 0 0;font-size:13px}
-.gemsec-pk .msg:empty{display:none}
-.gemsec-pk .description{margin:16px 0 0;padding-top:16px;border-top:1px solid #F3F4F6;color:var(--mu);font-size:13px}
-.gemsec-pk .description+.description{margin-top:8px;padding-top:0;border:0}
-CSS;
 	}
 
 	/** On someone else's profile an administrator can only revoke, never add. */

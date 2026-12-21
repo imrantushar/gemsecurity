@@ -1,0 +1,5 @@
+/* Passkey manager on the wp-admin profile screen. */
+#gemsec-passkeys-profile ul{margin:0 0 12px;max-width:640px}
+#gemsec-passkeys-profile li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid #c3c4c7;background:#fff;margin:0 0 6px}
+#gemsec-passkeys-profile .meta{color:#646970;font-size:12px}
+#gemsec-passkeys-profile .msg{margin:6px 0 0}

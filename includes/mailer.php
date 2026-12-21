@@ -224,41 +224,22 @@ class Mailer {
 		// Shown in the inbox preview line, after the subject.
 		$preheader = $intro ? wp_strip_all_tags( $intro ) : wp_strip_all_tags( $title );
 
-		$out  = '<!DOCTYPE html><html><head><meta charset="utf-8">';
-		$out .= '<meta name="viewport" content="width=device-width,initial-scale=1">';
-		$out .= '<title>' . esc_html( $title ) . '</title></head>';
-		$out .= '<body style="margin:0;padding:0;background:#eef1f6;">';
-		$out .= '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">' . esc_html( $preheader ) . '</div>';
-		$out .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f6;padding:24px 12px;">';
-		$out .= '<tr><td align="center">';
-		$out .= '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #dfe4ec;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;">';
-
-		// Header: which site this is about, stated before anything else.
-		$out .= '<tr><td style="background:' . self::ACCENT . ';padding:18px 24px;">';
-		$out .= '<div style="color:#ffffff;font-size:15px;font-weight:700;line-height:1.3;">' . $name . '</div>';
-		$out .= '<div style="color:rgba(255,255,255,.82);font-size:12px;line-height:1.4;">' . $host . '</div>';
-		$out .= '</td></tr>';
-
-		// Title.
-		$out .= '<tr><td style="padding:26px 24px 0;">';
-		$out .= '<h1 style="margin:0;font-size:20px;line-height:1.35;color:#1e2533;font-weight:700;">';
-		$out .= ( $emoji ? esc_html( $emoji ) . ' ' : '' ) . esc_html( $title );
-		$out .= '</h1>';
-		if ( $intro ) {
-			$out .= '<p style="margin:10px 0 0;font-size:14px;line-height:1.6;color:#5b6474;">' . wp_kses_post( $intro ) . '</p>';
-		}
-		$out .= '</td></tr>';
-
-		$out .= '<tr><td style="padding:8px 24px 26px;">' . $body . '</td></tr>';
-
-		$out .= '<tr><td style="padding:16px 24px;background:#f7f9fc;border-top:1px solid #e6eaf2;">';
-		$out .= '<p style="margin:0;font-size:12px;line-height:1.6;color:#78808f;">' . wp_kses_post( $footer ) . '</p>';
-		$out .= '<p style="margin:6px 0 0;font-size:12px;"><a href="' . esc_url( home_url( '/' ) ) . '" style="color:' . self::ACCENT . ';text-decoration:none;">' . $host . '</a></p>';
-		$out .= '</td></tr>';
-
-		$out .= '</table></td></tr></table></body></html>';
-
-		return $out;
+		return trim(
+			Template::render(
+				'email/layout',
+				[
+					'title'     => $title,
+					'emoji'     => $emoji,
+					'name'      => $name,
+					'host'      => $host,
+					'intro'     => $intro,
+					'footer'    => $footer,
+					'preheader' => $preheader,
+					'body'      => $body,
+					'accent'    => self::ACCENT,
+				]
+			)
+		);
 	}
 
 	/**
@@ -280,59 +261,54 @@ class Mailer {
 
 		switch ( $type ) {
 			case 'notice':
-				$tone   = isset( $block['tone'], self::TONES[ $block['tone'] ] ) ? $block['tone'] : 'info';
+				$tone = isset( $block['tone'], self::TONES[ $block['tone'] ] ) ? $block['tone'] : 'info';
 				list( $bg, $border, $color ) = self::TONES[ $tone ];
-				return '<div style="margin:18px 0 0;padding:12px 14px;background:' . $bg . ';border:1px solid ' . $border . ';border-radius:8px;color:' . $color . ';font-size:14px;line-height:1.6;">'
-					. wp_kses_post( $block['text'] ) . '</div>';
+				return Template::render(
+					'email/block-notice',
+					[
+						'bg'     => $bg,
+						'border' => $border,
+						'color'  => $color,
+						'text'   => $block['text'],
+					]
+				);
 
 			case 'stats':
-				$cells = '';
-				foreach ( (array) $block['items'] as $label => $value ) {
-					$cells .= '<td style="padding:12px 14px;background:#f7f9fc;border:1px solid #e6eaf2;border-radius:8px;" align="center">'
-						. '<div style="font-size:22px;font-weight:700;color:#1e2533;line-height:1.2;">' . esc_html( (string) $value ) . '</div>'
-						. '<div style="font-size:11px;color:#78808f;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;">' . esc_html( (string) $label ) . '</div>'
-						. '</td><td style="width:8px;"></td>';
-				}
-				return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0 0;"><tr>' . $cells . '</tr></table>';
+				return Template::render( 'email/block-stats', [ 'items' => (array) $block['items'] ] );
 
 			case 'table':
-				$out = self::heading( $block );
-				$out .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:10px 0 0;border-collapse:collapse;font-size:13px;">';
-				if ( ! empty( $block['columns'] ) ) {
-					$out .= '<tr>';
-					foreach ( $block['columns'] as $col ) {
-						$out .= '<th align="left" style="padding:8px 10px;background:#f7f9fc;border-bottom:1px solid #e6eaf2;color:#5b6474;font-size:11px;text-transform:uppercase;letter-spacing:.04em;">' . esc_html( (string) $col ) . '</th>';
-					}
-					$out .= '</tr>';
-				}
-				foreach ( (array) $block['rows'] as $row ) {
-					$out .= '<tr>';
-					foreach ( (array) $row as $cell ) {
-						$out .= '<td style="padding:9px 10px;border-bottom:1px solid #eef1f6;color:#1e2533;line-height:1.5;">' . wp_kses_post( (string) $cell ) . '</td>';
-					}
-					$out .= '</tr>';
-				}
-				$out .= '</table>';
-				return $out;
+				return Template::render(
+					'email/block-table',
+					[
+						'heading_html' => self::heading( $block ),
+						'columns'      => empty( $block['columns'] ) ? [] : (array) $block['columns'],
+						'rows'         => (array) $block['rows'],
+					]
+				);
 
 			case 'list':
-				$out   = self::heading( $block );
-				$items = (array) $block['items'];
-				if ( ! $items ) {
-					return $out . '<p style="margin:8px 0 0;font-size:13px;color:#78808f;">' . esc_html( isset( $block['empty'] ) ? $block['empty'] : __( 'Nothing to report.', 'gemsecurity' ) ) . '</p>';
-				}
-				$out .= '<ul style="margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.7;color:#1e2533;">';
-				foreach ( $items as $item ) {
-					$out .= '<li>' . wp_kses_post( (string) $item ) . '</li>';
-				}
-				return $out . '</ul>';
+				return Template::render(
+					'email/block-list',
+					[
+						'heading_html' => self::heading( $block ),
+						'items'        => (array) $block['items'],
+						'empty'        => isset( $block['empty'] ) ? $block['empty'] : __( 'Nothing to report.', 'gemsecurity' ),
+					]
+				);
 
 			case 'button':
-				return '<p style="margin:20px 0 0;"><a href="' . esc_url( $block['url'] ) . '" style="display:inline-block;padding:11px 20px;background:' . self::ACCENT . ';color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;">' . esc_html( $block['label'] ) . '</a></p>';
+				return Template::render(
+					'email/block-button',
+					[
+						'url'    => $block['url'],
+						'label'  => $block['label'],
+						'accent' => self::ACCENT,
+					]
+				);
 
 			case 'paragraph':
 			default:
-				return '<p style="margin:16px 0 0;font-size:14px;line-height:1.65;color:#1e2533;">' . wp_kses_post( $block['text'] ) . '</p>';
+				return Template::render( 'email/block-paragraph', [ 'text' => $block['text'] ] );
 		}
 	}
 
@@ -341,7 +317,7 @@ class Mailer {
 		if ( empty( $block['heading'] ) ) {
 			return '';
 		}
-		return '<h2 style="margin:24px 0 0;font-size:13px;font-weight:700;color:#5b6474;text-transform:uppercase;letter-spacing:.05em;">' . esc_html( $block['heading'] ) . '</h2>';
+		return Template::render( 'email/block-heading', [ 'heading' => $block['heading'] ] );
 	}
 
 	/**

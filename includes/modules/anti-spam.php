@@ -25,6 +25,8 @@ class AntiSpam {
 		$self = new self();
 
 		if ( Helper::get_setting( 'antispam_enabled', true ) ) {
+			add_action( 'wp_enqueue_scripts', [ $self, 'enqueue_honeypot_style' ] );
+			add_action( 'login_enqueue_scripts', [ $self, 'enqueue_honeypot_style' ] );
 			// Comments.
 			add_action( 'comment_form', [ $self, 'fields' ] );
 			add_filter( 'preprocess_comment', [ $self, 'check_comment' ], 1 );
@@ -39,11 +41,17 @@ class AntiSpam {
 		}
 	}
 
+	/** Stylesheet that keeps the honeypot field off-screen. */
+	public function enqueue_honeypot_style() {
+		wp_enqueue_style( 'gemsecurity-honeypot', GEMSECURITY_ASSETS_URI . 'css/honeypot.css', [], GEMSECURITY_VERSION );
+	}
+
 	/** Print the silent honeypot + time token on a form. */
 	public function fields() {
+		$this->enqueue_honeypot_style();
 		$ts    = time();
 		$token = $ts . '|' . hash_hmac( 'sha256', (string) $ts, wp_salt( 'auth' ) );
-		echo '<div style="position:absolute;left:-9999px;" aria-hidden="true">'
+		echo '<div class="gemsec-hp" aria-hidden="true">'
 			. '<input type="text" name="' . esc_attr( self::HP ) . '" value="" tabindex="-1" autocomplete="off" />'
 			. '</div>';
 		echo '<input type="hidden" name="' . esc_attr( self::TOKEN ) . '" value="' . esc_attr( $token ) . '" />';
