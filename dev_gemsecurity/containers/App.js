@@ -25,6 +25,7 @@ import VirtualPatch from '@Containers/pages/VirtualPatch';
 import LoginSecurity from '@Containers/pages/LoginSecurity';
 import Captcha from '@Containers/pages/Captcha';
 import TwoFactor from '@Containers/pages/TwoFactor';
+import Passkeys from '@Containers/pages/Passkeys';
 import SocialLogin from '@Containers/pages/SocialLogin';
 import MagicLogin from '@Containers/pages/MagicLogin';
 import TempAccess from '@Containers/pages/TempAccess';
@@ -53,6 +54,7 @@ const PAGES = {
 	'gemsecurity-login-security': LoginSecurity,
 	'gemsecurity-captcha': Captcha,
 	'gemsecurity-two-factor': TwoFactor,
+	'gemsecurity-passkeys': Passkeys,
 	'gemsecurity-social-login': SocialLogin,
 	'gemsecurity-magic-login': MagicLogin,
 	'gemsecurity-temp-access': TempAccess,

@@ -327,6 +327,24 @@ class Docs {
 				],
 			],
 
+			'passkeys' => [
+				'summary' => __( 'Lets people sign in with Face ID, Touch ID, Windows Hello, their phone or a security key instead of typing a password.', 'gemsecurity' ),
+				'does'    => [
+					__( 'Adds a "Sign in with a passkey" button to the login page and a Passkeys section to each profile.', 'gemsecurity' ),
+					__( 'Verifies the sign-in with the device itself (fingerprint, face or PIN), so no second step is needed.', 'gemsecurity' ),
+					__( 'Offers a [gemsecurity_passkeys] shortcode so members can manage their passkeys from any front-end page.', 'gemsecurity' ),
+				],
+				'setup'   => [
+					__( 'Make sure the site uses HTTPS, then turn on passkey sign-in.', 'gemsecurity' ),
+					__( 'Optionally limit passkeys to certain roles. Leave it empty to allow everyone.', 'gemsecurity' ),
+					__( 'Add your own passkey from your profile first, then test signing in with it in a private window.', 'gemsecurity' ),
+				],
+				'notes'   => [
+					__( 'Passkeys need HTTPS (localhost is the only exception).', 'gemsecurity' ),
+					__( 'Changing or resetting a password removes that user\'s passkeys.', 'gemsecurity' ),
+				],
+			],
+
 			'social-login' => [
 				'summary' => __( 'Lets people sign in with Google, Facebook, GitHub or X instead of a password, with optional account creation.', 'gemsecurity' ),
 				'does'    => [
