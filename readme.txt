@@ -262,6 +262,7 @@ Yes. Everything described above works in the free plugin. Pro adds active threat
 == Changelog ==
 
 = 1.3.1 - 21/12/2026 =
+* Added - Settings → License now shows an Upgrade to Pro card, listing what Pro adds, while GemSecurity Pro is not active.
 * Added - A `[gemsecurity_passkeys]` shortcode so signed-in members can add, rename and remove their own passkeys from any front-end page. The passkey settings show a copyable shortcode once passkeys are turned on.
 * Fixed - Sign-in rules now apply to passwordless logins (passkeys and magic links), and passkeys are hardened against misuse.
 * Changed - A failed magic-login email now writes a warning to the activity log.
