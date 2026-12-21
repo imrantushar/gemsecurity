@@ -263,6 +263,8 @@ Yes. Everything described above works in the free plugin. Pro adds active threat
 
 = 1.3.1 - 21/12/2026 =
 * Fixed - The setup wizard's Back and Continue buttons now stay pinned to the bottom of the screen on long steps.
+* Added - Settings → License now shows an Upgrade to Pro card, listing what Pro adds, while GemSecurity Pro is not active.
+* Added - A dedicated Passkeys page under Login & Access, so passkey settings are easy to find. They moved out of the Two-Factor page, which now links to it.
 * Added - A `[gemsecurity_passkeys]` shortcode so signed-in members can add, rename and remove their own passkeys from any front-end page. The passkey settings show a copyable shortcode once passkeys are turned on.
 * Fixed - Sign-in rules now apply to passwordless logins (passkeys and magic links), and passkeys are hardened against misuse.
 * Changed - A failed magic-login email now writes a warning to the activity log.

@@ -12,6 +12,7 @@ import { setModules } from '@Utils/nav';
 import { useSettingsTab } from '@Utils/settingsTabs';
 import { hasLicense } from '@Utils/license';
 import License from '@Containers/pages/License';
+import ProTeaser from '@Components/ui/ProTeaser';
 import { isPro, ProBadge } from '@Components/ui/Pro';
 
 const KEYS = [
@@ -291,6 +292,7 @@ export default function Settings() {
 			) }
 
 			{ tab === 'license' && hasLicense() && <License /> }
+			{ tab === 'license' && ! hasLicense() && ! pro && <ProTeaser /> }
 
 			</div>
 		</div>

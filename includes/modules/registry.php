@@ -158,8 +158,20 @@ class Registry {
 				'icon'          => 'key',
 				'category'      => 'access',
 				'page_slug'     => $slug . '-two-factor',
-				'classes'       => [ TwoFactor::class, Passkeys::class ],
-				'settings_keys' => [ 'two_factor_enabled', 'passkeys_enabled' ],
+				'classes'       => [ TwoFactor::class ],
+				'settings_keys' => [ 'two_factor_enabled' ],
+			],
+			// Passkeys have their own page so they can be found without knowing
+			// they live "under" two-factor. Like CAPTCHA this is on by default
+			// and has no `settings_keys`: the module is the page, while
+			// `passkeys_enabled` stays the switch inside it (Passkeys::init()
+			// checks it before hooking anything).
+			'passkeys' => [
+				'icon'          => 'fingerprint',
+				'category'      => 'access',
+				'recommended'   => true,
+				'page_slug'     => $slug . '-passkeys',
+				'classes'       => [ Passkeys::class ],
 			],
 			'social-login' => [
 				'icon'          => 'users',
@@ -443,6 +455,10 @@ class Registry {
 			'two-factor' => [
 				'title' => __( 'Two-Factor', 'gemsecurity' ),
 				'desc'  => __( 'Time-based OTP / email two-factor, backup codes and per-role enforcement.', 'gemsecurity' ),
+			],
+			'passkeys' => [
+				'title' => __( 'Passkeys', 'gemsecurity' ),
+				'desc'  => __( 'Sign in with Face ID, Touch ID, Windows Hello or a security key instead of a password.', 'gemsecurity' ),
 			],
 			'social-login' => [
 				'title' => __( 'Social Login', 'gemsecurity' ),
