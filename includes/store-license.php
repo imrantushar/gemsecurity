@@ -79,7 +79,7 @@ final class StoreLicense {
 			// WordPress.org plugin must not show remotely loaded admin content.
 			'init_promotions'     => false,
 			'license_server'      => 'https://store.kodezen.com/',
-			'purchase_url'        => 'https://kodezen.com/',
+			'purchase_url'        => 'https://gemsecurity.site/',
 			'product_logo'        => defined( 'GEMSECURITY_ASSETS_URI' ) ? GEMSECURITY_ASSETS_URI . 'images/icon_logo.svg' : '',
 			'store_dashboard_url' => 'https://store.kodezen.com/dashboard/license-keys/',
 			'terms_url'           => 'https://kodezen.com/terms-and-conditions/',
