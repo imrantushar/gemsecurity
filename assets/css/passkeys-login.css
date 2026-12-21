@@ -1,0 +1,4 @@
+/* Passkey button on wp-login.php. */
+.gemsec-passkey{margin:0 0 16px}
+.gemsec-passkey button{width:100%;min-height:40px}
+.gemsec-passkey-msg{margin:8px 0 0;color:#b32d2e;font-size:13px}

@@ -5,6 +5,8 @@ import api, { GS } from '@Utils/api';
 import useSettingsForm from '@Utils/useSettingsForm';
 import { Card, Toggle, Field, TextInput, Button, Badge, Loading, MultiSelect, toOptions } from '@Components/ui/Controls';
 import Icon from '@Components/ui/Icon';
+import { Link } from 'react-router-dom';
+import { pageUrl } from '@Utils/nav';
 import { useToast } from '@Components/ui/Toast';
 
 function BackupCodes( { codes, onDone } ) {
@@ -191,7 +193,7 @@ function MyTwoFactor() {
 const ENFORCE_KEYS = [ 'two_factor_enabled', 'two_factor_enforced_roles' ];
 
 function Enforcement() {
-	const { form, setField, save, saving, dirty } = useSettingsForm( ENFORCE_KEYS );
+	const { form, setField } = useSettingsForm( ENFORCE_KEYS );
 	const roles = GS.roles || {};
 	const enforced = form.two_factor_enforced_roles || [];
 
@@ -204,6 +206,10 @@ function Enforcement() {
 					checked={ form.two_factor_enabled }
 					onChange={ ( v ) => setField( 'two_factor_enabled', v ) }
 				/>
+			</Card>
+
+			<Card title={ __( 'Passkeys', 'gemsecurity' ) } description={ __( 'Sign in with Face ID, Touch ID, Windows Hello or a security key — no password and no second step.', 'gemsecurity' ) }>
+				<Link className="gs-btn gs-btn--secondary" to={ pageUrl( 'gemsecurity-passkeys' ) }>{ __( 'Open Passkey settings', 'gemsecurity' ) }</Link>
 			</Card>
 
 			<Card title={ __( 'Require two-factor by role', 'gemsecurity' ) } description={ __( 'Selected roles must pass a second step at login. Users without an app get an emailed code automatically.', 'gemsecurity' ) }>

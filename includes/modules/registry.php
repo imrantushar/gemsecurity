@@ -161,6 +161,18 @@ class Registry {
 				'classes'       => [ TwoFactor::class ],
 				'settings_keys' => [ 'two_factor_enabled' ],
 			],
+			// Passkeys have their own page so they can be found without knowing
+			// they live "under" two-factor. Like CAPTCHA this is on by default
+			// and has no `settings_keys`: the module is the page, while
+			// `passkeys_enabled` stays the switch inside it (Passkeys::init()
+			// checks it before hooking anything).
+			'passkeys' => [
+				'icon'          => 'fingerprint',
+				'category'      => 'access',
+				'recommended'   => true,
+				'page_slug'     => $slug . '-passkeys',
+				'classes'       => [ Passkeys::class ],
+			],
 			'social-login' => [
 				'icon'          => 'users',
 				'category'      => 'access',
@@ -444,6 +456,10 @@ class Registry {
 				'title' => __( 'Two-Factor', 'gemsecurity' ),
 				'desc'  => __( 'Time-based OTP / email two-factor, backup codes and per-role enforcement.', 'gemsecurity' ),
 			],
+			'passkeys' => [
+				'title' => __( 'Passkeys', 'gemsecurity' ),
+				'desc'  => __( 'Sign in with Face ID, Touch ID, Windows Hello or a security key instead of a password.', 'gemsecurity' ),
+			],
 			'social-login' => [
 				'title' => __( 'Social Login', 'gemsecurity' ),
 				'desc'  => __( 'Let users sign in with Google, Facebook, GitHub or X.', 'gemsecurity' ),
@@ -455,6 +471,10 @@ class Registry {
 			'temp-access' => [
 				'title' => __( 'Temporary Access', 'gemsecurity' ),
 				'desc'  => __( 'Give an existing user a role for a limited time; it is taken back automatically.', 'gemsecurity' ),
+			],
+			'site-connect' => [
+				'title' => __( 'Site Connect', 'gemsecurity' ),
+				'desc'  => __( 'A hosted approval screen that lets other sites and apps connect to a customer account.', 'gemsecurity' ),
 			],
 			'geolocation' => [
 				'title' => __( 'Geolocation', 'gemsecurity' ),

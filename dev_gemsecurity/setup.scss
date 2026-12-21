@@ -96,6 +96,8 @@ body.gemsecurity-setup-body { background: #F6F7F8; }
 		width: 100%; max-width: none; margin: 0;
 		display: flex; justify-content: space-between; align-items: center;
 		min-height: 116px; border-top: 1px solid var(--gs-border);
+		/* Pinned to the bottom of the screen so Back / Continue never scroll away. */
+		position: sticky; bottom: 0; z-index: 5; background: var(--gs-bg, var(--gs-surface, #fff));
 		.gs-btn { min-width: 140px; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; font-size: 16px !important; font-weight: 500; border-radius: 8px; box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--gs-primary) 55%, transparent); }
 	}
 	&__error {
@@ -268,7 +270,7 @@ body.gemsecurity-setup-body { background: #F6F7F8; }
 }
 
 .gs-setup .gs-wizard__recommendation {
-	position: sticky; bottom: 0; margin-top: 20px; padding: 14px 18px;
+	position: sticky; bottom: 132px; margin-top: 20px; padding: 14px 18px;
 	background: var(--gs-soft); border: 1px dashed var(--gs-track); border-radius: 10px;
 	color: var(--gs-muted); font-size: 13px;
 	p { margin: 0; }

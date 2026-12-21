@@ -584,7 +584,6 @@ html {
 	/* Settings page: the active section's cards stack in the panel; the sections
 	   themselves are the indented children under Settings in the sub-nav. */
 	.gs-settings__panel { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-	.gs-subnav__item--child { margin-left: 18px; padding: 7px 12px; font-size: 13px; }
 
 	/* Two-column card: heading and description on the left, the controls on the
 	   right. Collapses back to the stacked layout on narrow screens. */
@@ -1525,4 +1524,22 @@ html {
 		}
 		li.current a { color: #fff; font-weight: 500; }
 	}
+}
+
+/* Upgrade teaser shown in Settings → License while Pro is inactive. */
+.gs-proteaser__list {
+	list-style: none;
+	margin: 0 0 18px;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 12px 20px;
+}
+.gs-proteaser__item {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	svg { flex: 0 0 auto; margin-top: 2px; color: var(--gs-accent, #2563eb); }
+	strong { display: block; }
+	em { display: block; font-style: normal; opacity: .7; font-size: 12px; margin-top: 2px; }
 }

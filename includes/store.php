@@ -64,6 +64,31 @@ class Store {
 	}
 
 	/**
+	 * Count a hit in a FIXED window and return the new count.
+	 *
+	 * The window starts on the first hit and is never extended by later hits,
+	 * so a counter always resets once the window elapses. (Calling set() on
+	 * every hit would push the expiry out each time and, under steady traffic,
+	 * make the counter never reset.)
+	 *
+	 * @param string $key
+	 * @param int    $window Seconds.
+	 * @return int
+	 */
+	public static function hit( $key, $window ) {
+		$row = get_option( self::PREFIX . $key, null );
+		if ( is_array( $row ) && isset( $row['x'] ) && array_key_exists( 'v', $row ) && ( $row['x'] <= 0 || time() <= $row['x'] ) && is_numeric( $row['v'] ) ) {
+			$count = (int) $row['v'] + 1;
+			$exp   = (int) $row['x'];
+		} else {
+			$count = 1;
+			$exp   = time() + (int) $window;
+		}
+		update_option( self::PREFIX . $key, [ 'v' => $count, 'x' => $exp ], false );
+		return $count;
+	}
+
+	/**
 	 * @param string $key
 	 * @return bool
 	 */

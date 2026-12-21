@@ -1,0 +1,3 @@
+/* PRO pill in the native admin submenu. */
+#adminmenu .gemsec-pro-pill{display:inline-block;margin-left:6px;padding:0 6px;font-size:9px;font-weight:700;line-height:16px;letter-spacing:.4px;border-radius:9px;background:#f59e0b;color:#1f2937;vertical-align:middle;}
+#adminmenu .gemsec-hidden{display:none !important;}

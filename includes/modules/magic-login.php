@@ -279,7 +279,7 @@ class MagicLogin {
 			wp_login_url()
 		);
 
-		Mailer::send(
+		$sent = Mailer::send(
 			$user->user_email,
 			'🔗',
 			/* translators: %s: site name. */
@@ -305,6 +305,11 @@ class MagicLogin {
 			]
 		);
 
+		if ( ! $sent ) {
+			Logger::log( 'magic_login_failed', sprintf( 'The magic login email for "%s" could not be sent. Check this site\'s mail setup (wp_mail).', $user->user_login ), Logger::SEVERITY_WARNING, [ 'user_id' => $user->ID ] );
+			return;
+		}
+
 		Logger::log( 'magic_login_sent', sprintf( 'Magic login link sent to "%s".', $user->user_login ), Logger::SEVERITY_INFO, [ 'user_id' => $user->ID ] );
 	}
 
@@ -317,7 +322,16 @@ class MagicLogin {
 			return;
 		}
 
-		if ( ! self::user_allowed( $user ) || is_wp_error( Helper::login_gate( $user ) ) || ! $this->consume_token( $user, $key ) ) {
+		// Checked before the token is spent, and the reason shown: whoever holds
+		// a valid link has proved they own the mailbox.
+		$gate = Helper::passwordless_gate( $user );
+		if ( is_wp_error( $gate ) && $this->token_valid( $user, $key ) ) {
+			Logger::log( 'magic_login_failed', sprintf( 'Magic login for "%s" was refused: %s.', $user->user_login, $gate->get_error_code() ), Logger::SEVERITY_WARNING, [ 'user_id' => $user->ID ] );
+			$this->render_request_form( '', '', wp_strip_all_tags( $gate->get_error_message() ) );
+			return;
+		}
+
+		if ( ! self::user_allowed( $user ) || is_wp_error( $gate ) || is_wp_error( Helper::login_gate( $user ) ) || ! $this->consume_token( $user, $key ) ) {
 			Logger::log( 'magic_login_failed', sprintf( 'Magic login for "%s" was refused.', $user->user_login ), Logger::SEVERITY_WARNING, [ 'user_id' => $user->ID ] );
 			$this->render_request_form( '', '', __( 'This sign-in link is invalid, has expired, or was already used. Request a new one below.', 'gemsecurity' ) );
 			return;
@@ -388,34 +402,16 @@ class MagicLogin {
 	private function render_confirm( $user, $key, $redirect ) {
 		$confirm = Helper::confirm_issue( 'magic_confirm' );
 		login_header( __( 'Confirm sign-in', 'gemsecurity' ) );
-		?>
-		<form name="gemsec_magic_confirm" id="loginform" action="<?php echo esc_url( $this->form_url() ); ?>" method="post">
-			<p style="margin-bottom:14px;">
-				<?php
-				echo esc_html(
-					sprintf(
-						/* translators: %s: user display name. */
-						__( 'Sign in as %s?', 'gemsecurity' ),
-						$user->display_name
-					)
-				);
-				?>
-			</p>
-			<input type="hidden" name="gemsec_magic_uid" value="<?php echo esc_attr( $user->ID ); ?>" />
-			<input type="hidden" name="gemsec_magic_key" value="<?php echo esc_attr( $key ); ?>" />
-			<input type="hidden" name="gemsec_magic_confirm" value="<?php echo esc_attr( $confirm ); ?>" />
-			<?php if ( $redirect ) : ?>
-				<input type="hidden" name="redirect_to" value="<?php echo esc_url( $redirect ); ?>" />
-			<?php endif; ?>
-			<p class="forgetmenot">
-				<input name="rememberme" type="checkbox" id="rememberme" value="forever" />
-				<label for="rememberme"><?php esc_html_e( 'Remember Me', 'gemsecurity' ); ?></label>
-			</p>
-			<p class="submit">
-				<input type="submit" class="button button-primary button-large" value="<?php esc_attr_e( 'Sign in', 'gemsecurity' ); ?>" />
-			</p>
-		</form>
-		<?php
+		Template::output(
+			'login/magic-confirm',
+			[
+				'user'     => $user,
+				'key'      => $key,
+				'redirect' => $redirect,
+				'confirm'  => $confirm,
+				'action'   => $this->form_url(),
+			]
+		);
 		login_footer();
 	}
 
@@ -441,13 +437,7 @@ class MagicLogin {
 	}
 
 	public function styles() {
-		wp_add_inline_style( 'login', self::css() );
-	}
-
-	private static function css() {
-		return '.gemsec-magic{clear:both;margin:16px 0 0;text-align:center;}'
-			. '.gemsec-magic__btn{display:block;box-sizing:border-box;width:100%;padding:8px 14px;border:1px solid #2271b1;border-radius:3px;'
-			. 'color:#2271b1;background:#fff;text-decoration:none;font-weight:600;}'
-			. '.gemsec-magic__btn:hover{background:#2271b1;color:#fff;}';
+		wp_enqueue_style( 'gemsecurity-login-common', GEMSECURITY_ASSETS_URI . 'css/login-common.css', [ 'login' ], GEMSECURITY_VERSION );
+		wp_enqueue_style( 'gemsecurity-magic-login', GEMSECURITY_ASSETS_URI . 'css/magic-login.css', [ 'gemsecurity-login-common' ], GEMSECURITY_VERSION );
 	}
 }
