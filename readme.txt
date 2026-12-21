@@ -262,6 +262,7 @@ Yes. Everything described above works in the free plugin. Pro adds active threat
 == Changelog ==
 
 = 1.3.1 - 21/12/2026 =
+* Fixed - The "Unlock temporarily" link in the Install Lock notice now opens Plugin Guard on the Install Lock tab instead of the Plugins tab.
 * Fixed - The setup wizard's Back and Continue buttons now stay pinned to the bottom of the screen on long steps.
 * Added - Settings → License now shows an Upgrade to Pro card, listing what Pro adds, while GemSecurity Pro is not active.
 * Added - A dedicated Passkeys page under Login & Access, so passkey settings are easy to find. They moved out of the Two-Factor page, which now links to it.
