@@ -279,7 +279,7 @@ class MagicLogin {
 			wp_login_url()
 		);
 
-		Mailer::send(
+		$sent = Mailer::send(
 			$user->user_email,
 			'🔗',
 			/* translators: %s: site name. */
@@ -304,6 +304,11 @@ class MagicLogin {
 				],
 			]
 		);
+
+		if ( ! $sent ) {
+			Logger::log( 'magic_login_failed', sprintf( 'The magic login email for "%s" could not be sent. Check this site\'s mail setup (wp_mail).', $user->user_login ), Logger::SEVERITY_WARNING, [ 'user_id' => $user->ID ] );
+			return;
+		}
 
 		Logger::log( 'magic_login_sent', sprintf( 'Magic login link sent to "%s".', $user->user_login ), Logger::SEVERITY_INFO, [ 'user_id' => $user->ID ] );
 	}
