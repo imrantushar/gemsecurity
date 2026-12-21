@@ -1525,3 +1525,21 @@ html {
 		li.current a { color: #fff; font-weight: 500; }
 	}
 }
+
+/* Upgrade teaser shown in Settings → License while Pro is inactive. */
+.gs-proteaser__list {
+	list-style: none;
+	margin: 0 0 18px;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 12px 20px;
+}
+.gs-proteaser__item {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	svg { flex: 0 0 auto; margin-top: 2px; color: var(--gs-accent, #2563eb); }
+	strong { display: block; }
+	em { display: block; font-style: normal; opacity: .7; font-size: 12px; margin-top: 2px; }
+}
