@@ -84,7 +84,12 @@ class Captcha {
 		return Helper::get_setting( 'captcha_site_key', '' ) && Helper::get_setting( 'captcha_secret_key', '' );
 	}
 
-	private function provider() {
+	/**
+	 * The provider picked in settings, as described by {@see providers()}.
+	 *
+	 * @return array
+	 */
+	public function provider() {
 		$key = Helper::get_setting( 'captcha_provider', 'recaptcha_v2' );
 		$providers = self::providers();
 		return isset( $providers[ $key ] ) ? $providers[ $key ] : $providers['recaptcha_v2'];
@@ -96,6 +101,9 @@ class Captcha {
 	 * Enqueue the provider widget script (shared by login + front-end).
 	 */
 	public function enqueue_script() {
+		if ( wp_script_is( 'gemsecurity-captcha', 'enqueued' ) ) {
+			return; // The inline v3 handler must only be added once.
+		}
 		$p        = $this->provider();
 		$site_key = Helper::get_setting( 'captcha_site_key', '' );
 		$src      = $p['v3'] ? $p['script'] . rawurlencode( $site_key ) : $p['script'];
@@ -231,7 +239,7 @@ class Captcha {
 	/**
 	 * Verify an explicit token against the configured provider's siteverify
 	 * endpoint. Exposed (not just consumed via $_POST internally) so other
-	 * integrations — e.g. GemSecurity's Academy integration, which receives
+	 * integrations — e.g. {@see \GemSecurity\Integrations\Academy}, which receives
 	 * a token via a REST JSON body rather than a classic form POST — can
 	 * reuse the same provider-verification logic instead of duplicating it.
 	 *

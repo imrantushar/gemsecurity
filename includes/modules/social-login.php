@@ -997,7 +997,7 @@ class SocialLogin {
 				 * never for the generic login-page button, which never
 				 * passes a role and so never fires this. Lets the caller
 				 * (e.g. Academy's registration forms, via
-				 * AcademyProSocialLogin\Hooks) complete whatever
+				 * GemSecurity\Integrations\Academy) complete whatever
 				 * additional bookkeeping its own system normally attaches
 				 * to registering a user with that role — user meta, admin
 				 * notifications, its own hooks — since GemSecurity itself
@@ -1095,6 +1095,13 @@ class SocialLogin {
 
 	/** Best-effort absolute URL of the current request. */
 	private static function current_url() {
+		// Markup fetched over REST (Academy's login popup): send the visitor back
+		// to the page they are on, not to the API address.
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+			$referer = wp_get_referer();
+			return $referer ? esc_url_raw( $referer ) : home_url( '/' );
+		}
+
 		$host = isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : wp_parse_url( home_url(), PHP_URL_HOST );
 		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		return esc_url_raw( ( is_ssl() ? 'https://' : 'http://' ) . $host . $uri );
