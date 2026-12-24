@@ -99,6 +99,10 @@ final class GemSecurity {
 			}
 		}
 
+		// Not a module: follows the CAPTCHA and Social Login modules' own
+		// switches, and does nothing when Academy LMS is not active.
+		GemSecurity\Integrations\Academy::init();
+
 		if ( is_admin() ) {
 			GemSecurity\Admin::init();
 		}
