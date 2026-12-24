@@ -836,6 +836,15 @@ class SocialLogin {
 		if ( ! $user_id && ! empty( $profile['email'] ) && Helper::get_setting( 'social_link_by_email', true ) ) {
 			$existing = get_user_by( 'email', $profile['email'] );
 			if ( $existing ) {
+				// An email match is only a claim made by the provider. It must
+				// never be enough to take over a privileged account (admin,
+				// editor...): those have to be linked while signed in, or
+				// sign in with their password.
+				foreach ( self::PRIVILEGED_CAPS as $cap ) {
+					if ( user_can( $existing, $cap ) ) {
+						$this->bail( __( 'This account has elevated permissions. Please sign in with your password.', 'gemsecurity' ) );
+					}
+				}
 				$user_id = $existing->ID;
 				update_user_meta( $user_id, $meta_key, $profile['id'] );
 			}
