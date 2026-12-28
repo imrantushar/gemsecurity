@@ -126,6 +126,7 @@ class Settings {
 			'social_login_enabled'          => 'bool',
 			'social_allow_registration'     => 'bool',
 			'social_link_by_email'          => 'bool',
+			'social_link_excluded_roles'    => 'slug_list',
 			'social_default_role'           => 'text',
 			'social_google_enabled'         => 'bool',
 			'social_google_client_id'       => 'text',

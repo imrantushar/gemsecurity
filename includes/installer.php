@@ -451,7 +451,10 @@ class Installer {
 			// Social / OAuth login.
 			'social_login_enabled'         => false,
 			'social_allow_registration'    => true,
-			'social_link_by_email'         => true,
+			// Linking a verified-email login to an existing account is OFF by default (a provider's email claim is not
+			// proof of owning the account); when on, accounts with these roles are never linked this way.
+			'social_link_by_email'         => false,
+			'social_link_excluded_roles'   => [ 'administrator', 'editor', 'shop_manager' ],
 			'social_default_role'          => 'subscriber',
 			'social_google_enabled'        => false,
 			'social_google_client_id'      => '',
