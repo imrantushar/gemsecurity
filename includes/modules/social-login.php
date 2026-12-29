@@ -833,7 +833,7 @@ class SocialLogin {
 		$user_id = $found ? (int) $found[0] : 0;
 
 		// 2. Link by verified email.
-		if ( ! $user_id && ! empty( $profile['email'] ) && Helper::get_setting( 'social_link_by_email', true ) ) {
+		if ( ! $user_id && ! empty( $profile['email'] ) && Helper::get_setting( 'social_link_by_email', false ) ) {
 			$existing = get_user_by( 'email', $profile['email'] );
 			if ( $existing ) {
 				// An email match is only a claim made by the provider. It must
@@ -845,8 +845,26 @@ class SocialLogin {
 						$this->bail( __( 'This account has elevated permissions. Please sign in with your password.', 'gemsecurity' ) );
 					}
 				}
+				// ...and nobody with a role the site excluded (default administrator, editor, shop manager).
+				$excluded = (array) Helper::get_setting( 'social_link_excluded_roles', [ 'administrator', 'editor', 'shop_manager' ] );
+				if ( array_intersect( $excluded, (array) $existing->roles ) ) {
+					$this->bail( __( 'This account cannot be linked by email. Please sign in with your password.', 'gemsecurity' ) );
+				}
 				$user_id = $existing->ID;
 				update_user_meta( $user_id, $meta_key, $profile['id'] );
+				// The account's owner is told about every new link (provider, time, address).
+				wp_mail( // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.wp_mail_wp_mail
+					$existing->user_email,
+					/* translators: %s: site name */
+					sprintf( __( 'A %1$s login was linked to your account on %2$s', 'gemsecurity' ), ucfirst( $provider ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
+					sprintf(
+						/* translators: 1: provider, 2: IP address, 3: time */
+						__( "Your account was just linked to a %1\$s login (from %2\$s at %3\$s). If this was not you, change your password and contact the site administrator.", 'gemsecurity' ),
+						ucfirst( $provider ),
+						isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '?', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+						gmdate( 'Y-m-d H:i:s' ) . ' UTC'
+					)
+				);
 			}
 		}
 
