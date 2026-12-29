@@ -3,7 +3,7 @@
         'name' => 'gemsecurity/gemsecurity',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '59ce90d296db18f4e3a4d94cafc8b38e835e0e5d',
+        'reference' => '395aeb12082b4368242aca8a39f332c6dd566d54',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'gemsecurity/gemsecurity' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '59ce90d296db18f4e3a4d94cafc8b38e835e0e5d',
+            'reference' => '395aeb12082b4368242aca8a39f332c6dd566d54',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

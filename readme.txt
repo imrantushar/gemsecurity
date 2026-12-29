@@ -4,7 +4,7 @@ Tags: security, social login, recaptcha, firewall, two factor authentication
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPL-3.0+
 License URI: http://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -260,6 +260,13 @@ The ones the in-plugin guides call out: a custom login URL (save the new address
 Yes. Everything described above works in the free plugin. Pro adds active threat protection, malware remediation and scale features.
 
 == Changelog ==
+
+= 1.3.3 - 29/12/2026 =
+* Added - CAPTCHA on Academy LMS's login, registration and password reset forms, and social login buttons on its student and instructor registration forms. They follow the CAPTCHA and Social Login settings.
+* Added - reCAPTCHA, Google and Facebook keys saved in Academy LMS are copied over once, after Academy Pro is updated to a version without these features. A notice lists any social login that still needs finishing.
+* Fixed - Social login no longer links to an existing administrator or other privileged account just because the email matches. Accounts with the administrator, editor or shop manager role must sign in with their password.
+* Changed - Linking a social login to an existing account by email is now off by default on new installs. Existing sites keep their current setting.
+* Added - Account owners get an email when a social login is linked to their account by email match.
 
 = 1.3.2 - 22/12/2026 =
 * Changed - Pro add-ons on the Addons page now have a clear Upgrade button and line up with the other cards.
