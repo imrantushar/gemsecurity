@@ -1,4 +1,4 @@
-=== GemSecurity – Firewall, Malware Scanner, 2FA, Social Login & reCAPTCHA ===
+=== GemSecurity - Firewall, Malware Scanner, 2FA, Social Login & reCAPTCHA ===
 Contributors: kodezen, tusharimran
 Tags: security, social login, recaptcha, firewall, two factor authentication
 Requires at least: 6.4
@@ -265,6 +265,8 @@ Yes. Everything described above works in the free plugin. Pro adds active threat
 * Added - CAPTCHA on Academy LMS's login, registration and password reset forms, and social login buttons on its student and instructor registration forms. They follow the CAPTCHA and Social Login settings.
 * Added - reCAPTCHA, Google and Facebook keys saved in Academy LMS are copied over once, after Academy Pro is updated to a version without these features. A notice lists any social login that still needs finishing.
 * Fixed - Social login no longer links to an existing administrator or other privileged account just because the email matches. Accounts with the administrator, editor or shop manager role must sign in with their password.
+* Fixed - Pages for GemSecurity Pro features were blank while Pro is not active. They now explain the feature, list what else Pro adds and link to the upgrade.
+* Fixed - GemSecurity now lists above GemSecurity Pro on the Plugins screen.
 * Changed - Linking a social login to an existing account by email is now off by default on new installs. Existing sites keep their current setting.
 * Added - Account owners get an email when a social login is linked to their account by email match.
 

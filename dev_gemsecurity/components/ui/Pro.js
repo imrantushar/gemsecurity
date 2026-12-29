@@ -1,6 +1,8 @@
 import React from 'react';
 import { __ } from '@wordpress/i18n';
 import { GS } from '@Utils/api';
+import useNavigate from '@Utils/useGuardedNavigate';
+import { pageUrl } from '@Utils/nav';
 import Icon from '@Components/ui/Icon';
 
 /* ------------------------------------------------------------------ */
@@ -63,15 +65,64 @@ export function UpgradeButton( { children } ) {
 }
 
 /* ------------------------------------------------------------------ */
-/* ProGate — renders children only when the Pro add-on is active.     */
-/* Nothing is rendered for features this plugin does not contain.      */
+/* ProUpgrade — the page a Pro route shows while Pro is not active.    */
+/* Explains the feature and links to the upgrade. It never renders the */
+/* locked feature itself, not even as a blurred preview.               */
 /* ------------------------------------------------------------------ */
 
+export function ProUpgrade( { title, description } ) {
+	const navigate = useNavigate();
+	const others = Object.entries( proFeatures() ).filter( ( [ , f ] ) => f.title !== title );
+
+	return (
+		<div className="gs-page gs-proupgrade">
+			<section className="gs-proupgrade__hero">
+				<span className="gs-proupgrade__mark"><Icon name="crown" size={ 26 } /></span>
+				<h2 className="gs-proupgrade__title">
+					{ title || __( 'This is a Pro feature', 'gemsecurity' ) }
+					<ProBadge />
+				</h2>
+				{ description && <p className="gs-proupgrade__desc">{ description }</p> }
+				<UpgradeButton />
+				<p className="gs-proupgrade__note">
+					{ __( 'Already have GemSecurity Pro? Install and activate it to use this page.', 'gemsecurity' ) }
+				</p>
+			</section>
+
+			{ others.length > 0 && (
+				<section className="gs-proupgrade__more">
+					<h3>{ __( 'Also included in Pro', 'gemsecurity' ) }</h3>
+					<ul>
+						{ others.map( ( [ key, f ] ) => (
+							<li key={ key }>
+								<a
+									href={ pageUrl( key ) }
+									onClick={ ( e ) => {
+										if ( e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) {
+											return;
+										}
+										e.preventDefault();
+										navigate( pageUrl( key ) );
+									} }
+								>
+									<Icon name="check" size={ 16 } />
+									<span>
+										<strong>{ f.title }</strong>
+										{ f.desc && <em>{ f.desc }</em> }
+									</span>
+								</a>
+							</li>
+						) ) }
+					</ul>
+				</section>
+			) }
+		</div>
+	);
+}
+
+/** Renders children when Pro is active, the upgrade page otherwise. */
 export function ProGate( { title, description, children } ) {
-	if ( ! isPro() ) {
-		return null;
-	}
-	return children;
+	return isPro() ? children : <ProUpgrade title={ title } description={ description } />;
 }
 
 /**

@@ -122,8 +122,10 @@ export default function App() {
 	const currentGroup = useNavGroups().find( ( g ) => g.items.some( ( i ) => i.key === resolvedPage ) );
 	// Nested groups are navigated from the WP sidebar sub-menu instead.
 	const groupItems = currentGroup && ! NESTED_GROUPS.includes( currentGroup.id ) ? currentGroup.items : [];
-	const locked = isLocked( resolvedPage );
-	const feature = proFeatures()[ resolvedPage ] || {};
+	// Looked up by the requested slug, not the resolved one: the malware page is
+	// Pro even though it opens inside the free Scanner.
+	const locked = isLocked( page );
+	const feature = proFeatures()[ page ] || {};
 
 	// A module the user has turned off: its page is unreachable. Show a prompt
 	// to re-activate it rather than a broken/empty page.
@@ -182,7 +184,7 @@ export default function App() {
 							</a>
 							<Icon name="chevron" size={ 16 } className="gs-topbar__crumb" />
 							<h1 className="gs-topbar__title">
-								{ navItem ? navItem.label : 'GemSecurity' }
+								{ ( locked && feature.title ) || ( navItem ? navItem.label : 'GemSecurity' ) }
 								{ locked && <ProBadge /> }
 							</h1>
 						</div>
@@ -285,7 +287,7 @@ export default function App() {
 								</div>
 							</section>
 						) }
-						<PageScoreTips page={ resolvedPage } />
+						{ ! locked && <PageScoreTips page={ resolvedPage } /> }
 						<ErrorBoundary key={ resolvedPage }>
 							{ renderPage() }
 						</ErrorBoundary>
